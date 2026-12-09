@@ -25,7 +25,7 @@ TBD: fill in from package.json after scaffolding. Do not guess commands.
 (lint · typecheck · unit tests · e2e web · build web · EAS Android build · supabase migrations)
 
 ## Layout
-- app/                 Expo Router screens
+- src/app/             Expo Router screens (src/components, src/lib for the rest)
 - packages/core/       Pure TS: Zod schemas, exam blueprint, task specs, score→NCLC, FSRS
                        wrapper. No React, no I/O. Fully unit-tested.
 - supabase/migrations/ All schema + RLS changes. Never change the DB in the dashboard

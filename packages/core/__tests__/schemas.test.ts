@@ -82,9 +82,33 @@ describe('WritingSetSchema', () => {
 });
 
 describe('SpeakingPromptSchema', () => {
+  const roleplay = {
+    role_fr: 'Vous êtes le propriétaire.',
+    role_en: 'You are the owner.',
+    facts: [
+      { label: 'Loyer', value: '1 000 $' },
+      { label: 'Charges', value: 'Comprises' },
+      { label: 'Disponibilité', value: '1er juillet' },
+    ],
+    twists: [{ id: 'autre', fr: 'Un autre candidat.', en: 'Another candidate.' }],
+  };
+  const t2 = { id: 'eo-t', task: 2, prompt_fr: 'f', prompt_en: 'e', suggestedQuestions: ['a', 'b', 'c'], followUps: [], roleplay, provenance };
+
+  it('accepts a complete task 2 role-play', () => {
+    expect(SpeakingPromptSchema.safeParse(t2).success).toBe(true);
+  });
   it('requires 3+ suggested questions for task 2', () => {
-    const p = { id: 'eo-t', task: 2, prompt_fr: 'f', prompt_en: 'e', suggestedQuestions: ['a', 'b'], followUps: [], provenance };
-    expect(SpeakingPromptSchema.safeParse(p).success).toBe(false);
-    expect(SpeakingPromptSchema.safeParse({ ...p, suggestedQuestions: ['a', 'b', 'c'] }).success).toBe(true);
+    expect(SpeakingPromptSchema.safeParse({ ...t2, suggestedQuestions: ['a', 'b'] }).success).toBe(false);
+  });
+  it('requires a role-play for task 2 and forbids it elsewhere', () => {
+    expect(SpeakingPromptSchema.safeParse({ ...t2, roleplay: undefined }).success).toBe(false);
+    expect(
+      SpeakingPromptSchema.safeParse({ ...t2, task: 3, suggestedQuestions: [], followUps: ['a', 'b', 'c'] }).success,
+    ).toBe(false);
+  });
+  it('requires 3+ follow-ups for tasks 1 and 3', () => {
+    const t3 = { ...t2, task: 3, suggestedQuestions: [], roleplay: undefined, followUps: ['a', 'b'] };
+    expect(SpeakingPromptSchema.safeParse(t3).success).toBe(false);
+    expect(SpeakingPromptSchema.safeParse({ ...t3, followUps: ['a', 'b', 'c'] }).success).toBe(true);
   });
 });

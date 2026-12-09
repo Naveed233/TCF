@@ -10,3 +10,6 @@ export * from './schemas.ts';
 export * from './scoring.ts';
 export * from './text.ts';
 export * from './types.ts';
+export * from './examiner.ts';
+export * from './speaking-metrics.ts';
+export * from './content.ts';

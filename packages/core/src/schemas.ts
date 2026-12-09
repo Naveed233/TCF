@@ -104,6 +104,13 @@ export const WritingSetSchema = z
 export type WritingSet = z.infer<typeof WritingSetSchema>;
 export type WritingTask = z.infer<typeof WritingTaskSchema>;
 
+export const RoleplaySchema = z.object({
+  role_fr: z.string().min(1),
+  role_en: z.string().min(1),
+  facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).min(3),
+  twists: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]+$/), fr: z.string().min(1), en: z.string().min(1) })),
+});
+
 export const SpeakingPromptSchema = z
   .object({
     id: z.string().regex(/^eo-[a-z0-9-]+$/),
@@ -112,15 +119,40 @@ export const SpeakingPromptSchema = z
     prompt_en: z.string().min(1),
     suggestedQuestions: z.array(z.string()),
     followUps: z.array(z.string()),
+    roleplay: RoleplaySchema.optional(),
     provenance: ProvenanceSchema,
   })
   .superRefine((p, ctx) => {
     if (p.task === 2 && p.suggestedQuestions.length < 3) {
       ctx.addIssue({ code: 'custom', message: 'task 2 prompts need at least 3 suggested questions' });
     }
+    if (p.task === 2 && !p.roleplay) {
+      ctx.addIssue({ code: 'custom', message: 'task 2 prompts need a roleplay (examiner role, facts, twists)' });
+    }
+    if (p.task !== 2 && p.roleplay) {
+      ctx.addIssue({ code: 'custom', message: 'only task 2 prompts have a roleplay' });
+    }
+    if (p.task !== 2 && p.followUps.length < 3) {
+      ctx.addIssue({ code: 'custom', message: 'task 1 and 3 prompts need at least 3 follow-ups' });
+    }
   });
 
 export type SpeakingPrompt = z.infer<typeof SpeakingPromptSchema>;
+export type Roleplay = z.infer<typeof RoleplaySchema>;
+
+export const ExaminerProfileSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  mode: z.enum(['exam', 'pressure']),
+  tone: z.string().min(1),
+  replyMaxWords: z.number().int().min(5).max(80),
+  followUpStyle: z.string().min(1),
+  interruptAfterWords: z.number().int().min(30).nullable(),
+  challengeLevel: z.number().int().min(1).max(3),
+});
+
+export type ExaminerProfile = z.infer<typeof ExaminerProfileSchema>;
 
 export const PHRASE_CATEGORIES = [
   'opening',
@@ -150,3 +182,4 @@ export const ItemFileSchema = z.object({ items: z.array(McqItemSchema) });
 export const WritingFileSchema = z.object({ sets: z.array(WritingSetSchema) });
 export const SpeakingFileSchema = z.object({ prompts: z.array(SpeakingPromptSchema) });
 export const PhraseFileSchema = z.object({ provenance: ProvenanceSchema, phrases: z.array(PhraseSchema) });
+export const ExaminerFileSchema = z.object({ provenance: ProvenanceSchema, profiles: z.array(ExaminerProfileSchema).min(1) });

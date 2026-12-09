@@ -1,0 +1,325 @@
+{
+  "prompts": [
+    {
+      "id": "eo-t1-parcours",
+      "task": 1,
+      "prompt_fr": "Présentez-vous : parlez de votre parcours, de votre travail ou de vos études, et de vos projets.",
+      "prompt_en": "Introduce yourself: talk about your background, your work or studies, and your plans.",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Pourquoi avez-vous choisi ce métier ou ces études ?",
+        "Qu'est-ce qui vous plaît le plus dans votre travail ?",
+        "Pouvez-vous me donner un exemple d'une difficulté que vous avez surmontée ?",
+        "Où vous voyez-vous dans cinq ans ?",
+        "Qu'est-ce que vous aimeriez changer dans votre vie professionnelle ?",
+        "Comment décririez-vous une journée typique pour vous ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t1-canada",
+      "task": 1,
+      "prompt_fr": "Parlez de votre projet de vivre au Canada : pourquoi ce pays, ce que vous connaissez déjà et ce que vous attendez.",
+      "prompt_en": "Talk about your plan to live in Canada: why this country, what you already know about it and what you expect.",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Pourquoi le Canada plutôt qu'un autre pays ?",
+        "Dans quelle ville aimeriez-vous habiter, et pourquoi ?",
+        "Qu'est-ce qui vous inquiète le plus dans ce projet ?",
+        "Comment vous préparez-vous à l'hiver canadien ?",
+        "Qu'est-ce qui vous manquerait de votre pays ?",
+        "Comment comptez-vous rencontrer des gens là-bas ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t1-loisirs",
+      "task": 1,
+      "prompt_fr": "Parlez de votre temps libre : vos loisirs, vos habitudes le week-end et une activité que vous aimeriez essayer.",
+      "prompt_en": "Talk about your free time: your hobbies, your weekend habits and an activity you would like to try.",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Depuis quand pratiquez-vous cette activité ?",
+        "Préférez-vous les activités seul ou en groupe ? Pourquoi ?",
+        "Racontez-moi votre meilleur souvenir lié à ce loisir.",
+        "Est-ce que vos loisirs ont changé depuis votre enfance ?",
+        "Si vous aviez une semaine libre, que feriez-vous ?",
+        "Quelle activité conseilleriez-vous à un nouvel arrivant ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t2-appartement",
+      "task": 2,
+      "prompt_fr": "Vous cherchez un appartement. Vous appelez le propriétaire d'un logement que vous avez vu en annonce. Posez-lui des questions pour obtenir toutes les informations utiles (prix, charges, quartier, disponibilité…).",
+      "prompt_en": "You are looking for an apartment. You call the owner of a place you saw advertised. Ask questions to get all the useful information (price, utilities, area, availability…).",
+      "suggestedQuestions": [
+        "Quel est le montant du loyer ?",
+        "Est-ce que le chauffage et l'électricité sont compris ?",
+        "L'appartement est-il proche des transports en commun ?",
+        "À partir de quand est-il disponible ?",
+        "Les animaux sont-ils acceptés ?"
+      ],
+      "followUps": [],
+      "roleplay": {
+        "role_fr": "Vous êtes le propriétaire de l'appartement.",
+        "role_en": "You are the owner of the apartment.",
+        "facts": [
+          { "label": "Loyer", "value": "1 250 $ par mois" },
+          { "label": "Charges", "value": "Chauffage compris ; électricité en plus, environ 60 $ par mois" },
+          { "label": "Taille", "value": "4 ½ (deux chambres), deuxième étage, sans ascenseur" },
+          { "label": "Quartier", "value": "Calme, à 5 minutes à pied d'une station de métro et d'une épicerie" },
+          { "label": "Disponibilité", "value": "Le 1er juillet ; bail d'un an" },
+          { "label": "Animaux", "value": "Chats acceptés, pas de chiens" },
+          { "label": "Stationnement", "value": "Une place extérieure, 50 $ de plus par mois" },
+          { "label": "Dépôt", "value": "Pas de dépôt ; une enquête de crédit est demandée" }
+        ],
+        "twists": [
+          { "id": "autre-candidat", "fr": "Annoncez qu'une autre personne a visité l'appartement hier et qu'elle est très intéressée. Demandez au candidat pourquoi vous devriez le choisir.", "en": "Say another person visited yesterday and is very interested; ask why you should choose the candidate." },
+          { "id": "date", "fr": "Demandez si le candidat pourrait emménager deux semaines plus tôt, le 15 juin.", "en": "Ask whether the candidate could move in two weeks earlier, on 15 June." }
+        ]
+      },
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t2-cours-natation",
+      "task": 2,
+      "prompt_fr": "Vous voulez inscrire votre enfant à des cours de natation. Vous parlez à l'employé du centre sportif. Posez-lui des questions pour obtenir toutes les informations utiles.",
+      "prompt_en": "You want to sign your child up for swimming lessons. You speak with an employee at the sports centre. Ask questions to get all the useful information.",
+      "suggestedQuestions": [
+        "Quels sont les horaires des cours pour les enfants ?",
+        "Combien coûte une session ?",
+        "Combien d'enfants y a-t-il par groupe ?",
+        "Faut-il apporter un équipement particulier ?",
+        "Comment fait-on pour s'inscrire ?"
+      ],
+      "followUps": [],
+      "roleplay": {
+        "role_fr": "Vous êtes l'employé à l'accueil du centre sportif municipal.",
+        "role_en": "You work at the front desk of the city sports centre.",
+        "facts": [
+          { "label": "Âge", "value": "Cours pour les 6 à 12 ans, par niveau" },
+          { "label": "Horaires", "value": "Samedi 9 h ou 10 h 30 ; mercredi 17 h" },
+          { "label": "Prix", "value": "140 $ pour 10 cours ; 20 % de réduction pour un deuxième enfant" },
+          { "label": "Groupes", "value": "8 enfants maximum par moniteur" },
+          { "label": "Équipement", "value": "Bonnet de bain obligatoire ; lunettes conseillées" },
+          { "label": "Inscription", "value": "En ligne ou sur place, avec une preuve de résidence" },
+          { "label": "Début", "value": "La session commence le 13 janvier" }
+        ],
+        "twists": [
+          { "id": "complet", "fr": "Annoncez que le cours du samedi à 9 h est complet. Proposez la liste d'attente ou un autre horaire.", "en": "Say the Saturday 9 am class is full; offer the waiting list or another time." },
+          { "id": "test", "fr": "Expliquez que l'enfant doit passer un petit test de niveau avant l'inscription et demandez quand il serait disponible.", "en": "Explain the child must take a short level test first; ask when they are available." }
+        ]
+      },
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t2-voyage",
+      "task": 2,
+      "prompt_fr": "Vous préparez un week-end à Québec. Vous entrez dans une agence de voyages. Posez des questions à l'agent pour organiser votre séjour.",
+      "prompt_en": "You are planning a weekend in Quebec City. You go into a travel agency. Ask the agent questions to organise your stay.",
+      "suggestedQuestions": [
+        "Quels sont les moyens de transport pour aller à Québec ?",
+        "Combien coûte une nuit à l'hôtel dans le Vieux-Québec ?",
+        "Le petit-déjeuner est-il inclus ?",
+        "Quelles visites me conseillez-vous ?",
+        "Peut-on annuler sans frais ?"
+      ],
+      "followUps": [],
+      "roleplay": {
+        "role_fr": "Vous êtes agent dans une agence de voyages à Montréal.",
+        "role_en": "You are an agent at a travel agency in Montreal.",
+        "facts": [
+          { "label": "Train", "value": "Environ 3 h 15, à partir de 49 $ l'aller simple" },
+          { "label": "Autobus", "value": "Environ 3 h, 42 $ l'aller simple, départs toutes les heures" },
+          { "label": "Hôtel", "value": "Hôtel du Vieux-Québec : 189 $ la nuit, petit-déjeuner compris" },
+          { "label": "Forfait", "value": "Train aller-retour + 2 nuits : 495 $ par personne" },
+          { "label": "Visites", "value": "Visite guidée à pied (25 $), croisière sur le fleuve (39 $)" },
+          { "label": "Annulation", "value": "Gratuite jusqu'à 72 heures avant le départ" }
+        ],
+        "twists": [
+          { "id": "festival", "fr": "Signalez que le week-end choisi correspond à un grand festival : les hôtels sont presque complets et les prix ont augmenté de 30 %.", "en": "Point out that a big festival is on that weekend: hotels are nearly full and prices are 30% higher." },
+          { "id": "promotion", "fr": "Proposez une promotion valable seulement aujourd'hui si le client réserve tout de suite. Demandez-lui sa décision.", "en": "Offer a deal valid only today if the client books now; ask for their decision." }
+        ]
+      },
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t2-salle-fete",
+      "task": 2,
+      "prompt_fr": "Vous organisez une fête d'anniversaire pour 40 personnes. Vous appelez un restaurant qui loue une salle. Posez des questions pour obtenir toutes les informations utiles.",
+      "prompt_en": "You are organising a birthday party for 40 people. You call a restaurant that rents a room. Ask questions to get all the useful information.",
+      "suggestedQuestions": [
+        "La salle peut-elle accueillir 40 personnes ?",
+        "Quel est le prix de la location ?",
+        "Proposez-vous un menu de groupe ?",
+        "Peut-on apporter notre propre gâteau ?",
+        "Jusqu'à quelle heure peut-on rester ?"
+      ],
+      "followUps": [],
+      "roleplay": {
+        "role_fr": "Vous êtes le gérant du restaurant.",
+        "role_en": "You are the restaurant manager.",
+        "facts": [
+          { "label": "Capacité", "value": "Salle privée de 50 places assises" },
+          { "label": "Location", "value": "Gratuite si on prend le menu de groupe ; sinon 300 $" },
+          { "label": "Menu de groupe", "value": "45 $ par personne : entrée, plat, dessert ; option végétarienne disponible" },
+          { "label": "Gâteau", "value": "Accepté, avec 2 $ par personne pour le service" },
+          { "label": "Horaires", "value": "Jusqu'à minuit ; musique autorisée jusqu'à 23 h" },
+          { "label": "Réservation", "value": "Acompte de 200 $ ; confirmation du nombre d'invités 5 jours avant" }
+        ],
+        "twists": [
+          { "id": "date-prise", "fr": "Annoncez que la salle est déjà réservée le samedi demandé, mais libre le vendredi soir. Demandez si cela convient.", "en": "Say the room is already booked on the requested Saturday but free on Friday evening; ask if that works." },
+          { "id": "minimum", "fr": "Précisez qu'il faut un minimum de 45 personnes pour obtenir la salle gratuitement. Demandez comment le client veut procéder.", "en": "Explain that a minimum of 45 people is needed for the free room; ask how the client wants to proceed." }
+        ]
+      },
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t2-benevolat",
+      "task": 2,
+      "prompt_fr": "Vous voulez faire du bénévolat dans une banque alimentaire. Vous parlez à la responsable des bénévoles. Posez des questions pour savoir comment participer.",
+      "prompt_en": "You want to volunteer at a food bank. You speak with the volunteer coordinator. Ask questions to find out how to take part.",
+      "suggestedQuestions": [
+        "Quelles tâches font les bénévoles ?",
+        "Combien d'heures par semaine faut-il donner ?",
+        "Faut-il une formation ?",
+        "Est-ce qu'il faut parler parfaitement français ?",
+        "Quand pourrais-je commencer ?"
+      ],
+      "followUps": [],
+      "roleplay": {
+        "role_fr": "Vous êtes la responsable des bénévoles de la banque alimentaire.",
+        "role_en": "You are the food bank's volunteer coordinator.",
+        "facts": [
+          { "label": "Tâches", "value": "Trier les dons, préparer des paniers, accueillir les familles" },
+          { "label": "Horaires", "value": "Quarts de 3 heures, du mardi au samedi" },
+          { "label": "Engagement", "value": "Au moins un quart par semaine pendant trois mois" },
+          { "label": "Formation", "value": "Séance d'accueil obligatoire de 2 heures, le premier lundi du mois" },
+          { "label": "Langue", "value": "Le français de base suffit ; on parle aussi anglais et espagnol" },
+          { "label": "Documents", "value": "Formulaire en ligne ; vérification des antécédents pour travailler avec les enfants" }
+        ],
+        "twists": [
+          { "id": "urgence", "fr": "Expliquez qu'il manque des bénévoles ce samedi pour une grande collecte et demandez si le candidat peut venir.", "en": "Explain you are short of volunteers this Saturday for a big collection drive; ask if the candidate can come." },
+          { "id": "permis", "fr": "Demandez si le candidat a un permis de conduire, car vous cherchez quelqu'un pour livrer des paniers.", "en": "Ask whether the candidate has a driving licence, as you need someone to deliver baskets." }
+        ]
+      },
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t2-colocation",
+      "task": 2,
+      "prompt_fr": "Vous cherchez une colocation. Vous rencontrez une personne qui propose une chambre dans son appartement. Posez-lui des questions sur la chambre, l'appartement et la vie en colocation.",
+      "prompt_en": "You are looking for a shared apartment. You meet someone offering a room in their place. Ask about the room, the apartment and living together.",
+      "suggestedQuestions": [
+        "Combien coûte la chambre par mois ?",
+        "Comment partagez-vous les tâches ménagères ?",
+        "Est-ce que la chambre est meublée ?",
+        "Combien de personnes habitent ici ?",
+        "Est-ce qu'on peut recevoir des invités ?"
+      ],
+      "followUps": [],
+      "roleplay": {
+        "role_fr": "Vous proposez une chambre dans votre appartement et vous cherchez un colocataire.",
+        "role_en": "You are offering a room in your apartment and looking for a roommate.",
+        "facts": [
+          { "label": "Prix", "value": "650 $ par mois, internet et électricité compris" },
+          { "label": "Chambre", "value": "Meublée : lit, bureau, armoire ; fenêtre sur la cour" },
+          { "label": "Colocataires", "value": "Deux personnes : vous (infirmière, horaires de nuit) et un étudiant" },
+          { "label": "Ménage", "value": "Tableau de tâches chaque semaine ; ménage commun le dimanche" },
+          { "label": "Invités", "value": "Bienvenus, mais pas de bruit après 22 h en semaine" },
+          { "label": "Disponibilité", "value": "Dès le 1er du mois prochain" }
+        ],
+        "twists": [
+          { "id": "silence", "fr": "Expliquez que vous dormez le jour à cause de votre travail de nuit et demandez si le candidat travaille à la maison.", "en": "Explain you sleep during the day because you work nights; ask if the candidate works from home." },
+          { "id": "animal", "fr": "Mentionnez que vous allez peut-être adopter un chien et demandez si cela pose problème.", "en": "Mention you might adopt a dog; ask if that would be a problem." }
+        ]
+      },
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t3-teletravail",
+      "task": 3,
+      "prompt_fr": "Selon vous, le télétravail présente-t-il plus d'avantages que d'inconvénients ?",
+      "prompt_en": "In your opinion, does remote work have more advantages than disadvantages?",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Mais ne pensez-vous pas que le télétravail isole les employés ?",
+        "Est-ce que c'est possible pour tous les métiers ?",
+        "Comment une entreprise peut-elle garder une bonne ambiance à distance ?",
+        "Le télétravail est-il bon pour l'environnement, selon vous ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t3-reseaux-sociaux",
+      "task": 3,
+      "prompt_fr": "Les réseaux sociaux ont-ils amélioré nos relations avec les autres ?",
+      "prompt_en": "Have social networks improved our relationships with other people?",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Pourtant, beaucoup de gens se sentent seuls malgré leurs centaines d'amis en ligne. Comment l'expliquez-vous ?",
+        "Faudrait-il interdire les réseaux sociaux aux moins de 16 ans ?",
+        "Est-ce que les réseaux sociaux aident les immigrants à s'intégrer ?",
+        "Qui est responsable des fausses informations : les plateformes ou les utilisateurs ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t3-ville-campagne",
+      "task": 3,
+      "prompt_fr": "Vaut-il mieux vivre en ville ou à la campagne ?",
+      "prompt_en": "Is it better to live in the city or in the countryside?",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Mais à la campagne, on dépend beaucoup de la voiture. N'est-ce pas un problème ?",
+        "Votre réponse serait-elle la même si vous aviez des enfants ?",
+        "Le télétravail va-t-il changer ce choix pour beaucoup de gens ?",
+        "Les villes devraient-elles faire plus de place à la nature ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t3-langues",
+      "task": 3,
+      "prompt_fr": "Faut-il apprendre une deuxième langue dès l'école primaire ?",
+      "prompt_en": "Should children learn a second language starting in primary school?",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Certains disent que cela surcharge les enfants. Qu'en pensez-vous ?",
+        "Quelle langue faudrait-il choisir, et qui devrait décider ?",
+        "Un adulte peut-il encore apprendre une langue aussi bien qu'un enfant ?",
+        "Les applications peuvent-elles remplacer un professeur ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t3-consommation",
+      "task": 3,
+      "prompt_fr": "Devrait-on acheter moins de choses pour protéger la planète ?",
+      "prompt_en": "Should we buy fewer things to protect the planet?",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Mais si tout le monde achète moins, beaucoup de gens vont perdre leur emploi, non ?",
+        "Est-ce le rôle des individus ou des gouvernements ?",
+        "Acheter d'occasion, est-ce vraiment une solution ?",
+        "Comment convaincre les jeunes de consommer autrement ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "eo-t3-voiture-electrique",
+      "task": 3,
+      "prompt_fr": "Les gouvernements devraient-ils obliger les gens à acheter des voitures électriques ?",
+      "prompt_en": "Should governments require people to buy electric cars?",
+      "suggestedQuestions": [],
+      "followUps": [
+        "Et les familles qui n'ont pas les moyens d'acheter une voiture neuve ?",
+        "Les transports en commun ne seraient-ils pas une meilleure solution ?",
+        "Une voiture électrique est-elle pratique pendant l'hiver canadien ?",
+        "Faut-il plutôt donner des aides financières qu'imposer des règles ?"
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    }
+  ]
+}

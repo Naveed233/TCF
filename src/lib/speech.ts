@@ -2,9 +2,9 @@ import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 
 /** Speaks French with the device's voice (Canadian French when available). */
-export function speakFrench(text: string, onDone?: () => void): void {
+export function speakFrench(text: string, onDone?: () => void, rate = 0.95): void {
   Speech.stop().catch(() => undefined);
-  Speech.speak(text, { language: 'fr-CA', rate: 0.95, onDone, onStopped: onDone, onError: () => onDone?.() });
+  Speech.speak(text, { language: 'fr-CA', rate, onDone, onStopped: onDone, onError: () => onDone?.() });
 }
 
 export function stopSpeaking(): void {

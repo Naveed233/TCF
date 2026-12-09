@@ -1,0 +1,804 @@
+{
+  "items": [
+    {
+      "id": "ce-a1-boulangerie",
+      "section": "CE",
+      "cefr": "A1",
+      "targetNclc": 3,
+      "topic": "commerces",
+      "passage": "BOULANGERIE DU PARC\nOuvert du mardi au dimanche, de 7 h à 19 h.\nFermé le lundi.",
+      "question": "Quel jour la boulangerie est-elle fermée ?",
+      "options": [
+        "Le mardi",
+        "Le lundi",
+        "Le samedi",
+        "Le dimanche"
+      ],
+      "answerIndex": 1,
+      "explanation": "The sign says « Fermé le lundi »: closed on Monday. It is open Tuesday to Sunday.",
+      "glossary": [
+        {
+          "term": "fermé",
+          "meaning": "closed"
+        },
+        {
+          "term": "ouvert",
+          "meaning": "open"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-a1-message",
+      "section": "CE",
+      "cefr": "A1",
+      "targetNclc": 3,
+      "topic": "famille",
+      "passage": "Salut Léa !\nJe suis au cinéma avec Marc. On rentre à 22 h. Il y a une pizza dans le frigo.\nBisous,\nMaman",
+      "question": "Où est la mère de Léa ?",
+      "options": [
+        "Au cinéma",
+        "À la maison",
+        "Au restaurant",
+        "Au travail"
+      ],
+      "answerIndex": 0,
+      "explanation": "« Je suis au cinéma avec Marc »: she is at the cinema. The pizza is at home, but she is not.",
+      "glossary": [
+        {
+          "term": "rentrer",
+          "meaning": "to come back home"
+        },
+        {
+          "term": "le frigo",
+          "meaning": "the fridge"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-a1-annonce",
+      "section": "CE",
+      "cefr": "A1",
+      "targetNclc": 3,
+      "topic": "petites annonces",
+      "passage": "À VENDRE\nVélo bleu pour enfant (6 à 9 ans). Bon état.\nPrix : 40 $\nTél. : 514 555-0182",
+      "question": "Combien coûte le vélo ?",
+      "options": [
+        "6 $",
+        "9 $",
+        "55 $",
+        "40 $"
+      ],
+      "answerIndex": 3,
+      "explanation": "« Prix : 40 $ ». The numbers 6 and 9 are the child's age range, not the price.",
+      "glossary": [
+        {
+          "term": "à vendre",
+          "meaning": "for sale"
+        },
+        {
+          "term": "bon état",
+          "meaning": "good condition"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-a2-piscine",
+      "section": "CE",
+      "cefr": "A2",
+      "targetNclc": 4,
+      "topic": "loisirs",
+      "passage": "Piscine municipale\nÀ partir du 1er juin, la piscine extérieure est ouverte tous les jours de 10 h à 20 h. Le bonnet de bain est obligatoire. Entrée gratuite pour les moins de 12 ans.",
+      "question": "Qui peut entrer gratuitement ?",
+      "options": [
+        "Les personnes qui portent un bonnet",
+        "Tout le monde le 1er juin",
+        "Les enfants de moins de 12 ans",
+        "Les adultes après 20 h"
+      ],
+      "answerIndex": 2,
+      "explanation": "« Entrée gratuite pour les moins de 12 ans »: entry is free for children under 12. The cap is required for everyone.",
+      "glossary": [
+        {
+          "term": "gratuit",
+          "meaning": "free (no cost)"
+        },
+        {
+          "term": "obligatoire",
+          "meaning": "required"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-a2-courriel",
+      "section": "CE",
+      "cefr": "A2",
+      "targetNclc": 4,
+      "topic": "travail",
+      "passage": "Bonjour Samir,\nLa réunion de jeudi est reportée à vendredi, même heure, salle 204. Peux-tu apporter les documents du projet ?\nMerci,\nClaire",
+      "question": "Que doit faire Samir ?",
+      "options": [
+        "Réserver la salle 204 pour jeudi",
+        "Apporter les documents à la réunion de vendredi",
+        "Changer l'heure de la réunion",
+        "Envoyer un courriel à Claire jeudi"
+      ],
+      "answerIndex": 1,
+      "explanation": "The meeting moves to Friday (« reportée à vendredi ») and Claire asks him to bring the project documents.",
+      "glossary": [
+        {
+          "term": "reporter",
+          "meaning": "to postpone"
+        },
+        {
+          "term": "apporter",
+          "meaning": "to bring"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-a2-metro",
+      "section": "CE",
+      "cefr": "A2",
+      "targetNclc": 4,
+      "topic": "transport",
+      "passage": "Avis aux usagers\nEn raison de travaux, la station Centre sera fermée ce week-end. Des autobus gratuits remplaceront le métro entre les stations Parc et Université.",
+      "question": "Que se passe-t-il ce week-end ?",
+      "options": [
+        "Des autobus remplacent le métro sur une partie de la ligne",
+        "Le métro est gratuit pour tout le monde",
+        "Toutes les stations sont fermées",
+        "Les autobus ne circulent pas"
+      ],
+      "answerIndex": 0,
+      "explanation": "Only one station closes, and free buses replace the metro between two stations: « Des autobus gratuits remplaceront le métro ».",
+      "glossary": [
+        {
+          "term": "en raison de",
+          "meaning": "because of"
+        },
+        {
+          "term": "les travaux",
+          "meaning": "construction work"
+        },
+        {
+          "term": "remplacer",
+          "meaning": "to replace"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b1-colocation",
+      "section": "CE",
+      "cefr": "B1",
+      "targetNclc": 5,
+      "topic": "logement",
+      "passage": "Cherche colocataire pour grand appartement près de l'université. Chambre meublée, 550 $ par mois, internet compris. Nous sommes deux étudiants calmes et non-fumeurs. Animaux non acceptés. Disponible en septembre.",
+      "question": "Quelle personne pourrait louer cette chambre ?",
+      "options": [
+        "Une famille avec un chien",
+        "Un fumeur qui cherche un logement pour juillet",
+        "Une personne qui veut une chambre vide, sans meubles",
+        "Un étudiant non-fumeur sans animal, qui cherche pour septembre"
+      ],
+      "answerIndex": 3,
+      "explanation": "The room is available in September, animals are not accepted and the roommates are non-smokers, so only the first person fits.",
+      "glossary": [
+        {
+          "term": "colocataire",
+          "meaning": "roommate"
+        },
+        {
+          "term": "meublé",
+          "meaning": "furnished"
+        },
+        {
+          "term": "compris",
+          "meaning": "included"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b1-bibliotheque",
+      "section": "CE",
+      "cefr": "B1",
+      "targetNclc": 5,
+      "topic": "loisirs",
+      "passage": "La bibliothèque de quartier propose désormais un club de conversation en français le mercredi soir. L'activité est gratuite, mais il faut s'inscrire à l'accueil, car les groupes sont limités à dix personnes. Les participants de tous niveaux sont les bienvenus.",
+      "question": "Pourquoi faut-il s'inscrire ?",
+      "options": [
+        "Parce que l'activité est payante",
+        "Parce que seuls les débutants peuvent participer",
+        "Parce que le nombre de places est limité",
+        "Parce que le club a lieu le mercredi matin"
+      ],
+      "answerIndex": 2,
+      "explanation": "« il faut s'inscrire […] car les groupes sont limités à dix personnes ». « car » introduces the reason. The activity is free and open to all levels.",
+      "glossary": [
+        {
+          "term": "désormais",
+          "meaning": "from now on"
+        },
+        {
+          "term": "s'inscrire",
+          "meaning": "to sign up"
+        },
+        {
+          "term": "l'accueil",
+          "meaning": "the front desk"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b1-embauche",
+      "section": "CE",
+      "cefr": "B1",
+      "targetNclc": 5,
+      "topic": "travail",
+      "passage": "Madame,\nÀ la suite de notre entretien de mardi, j'ai le plaisir de vous annoncer que votre candidature a été retenue. Vous commencerez le 3 mars. Merci de nous envoyer d'ici vendredi une copie de votre permis de travail et un spécimen de chèque pour le dépôt de votre salaire.",
+      "question": "Que doit envoyer la candidate avant vendredi ?",
+      "options": [
+        "Son CV et une lettre de motivation",
+        "Une copie de son permis de travail et un spécimen de chèque",
+        "La date de son entretien",
+        "Une demande de permis de travail"
+      ],
+      "answerIndex": 1,
+      "explanation": "« Merci de nous envoyer d'ici vendredi une copie de votre permis de travail et un spécimen de chèque ». « d'ici vendredi » means by Friday.",
+      "glossary": [
+        {
+          "term": "une candidature",
+          "meaning": "a job application"
+        },
+        {
+          "term": "retenu",
+          "meaning": "selected"
+        },
+        {
+          "term": "d'ici vendredi",
+          "meaning": "by Friday"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b1-temoignage",
+      "section": "CE",
+      "cefr": "B1",
+      "targetNclc": 6,
+      "topic": "intégration",
+      "passage": "Arrivée à Moncton il y a deux ans, Mei pensait que l'hiver serait le plus difficile. « En fait, c'est la solitude qui m'a le plus pesé, raconte-t-elle. Tout a changé quand je me suis inscrite comme bénévole au festival de musique : j'ai rencontré des gens de mon quartier et, aujourd'hui, ce sont mes meilleurs amis. »",
+      "question": "Selon Mei, qu'est-ce qui a été le plus difficile ?",
+      "options": [
+        "Se sentir seule",
+        "Le froid de l'hiver",
+        "Trouver un emploi",
+        "Apprendre la musique"
+      ],
+      "answerIndex": 0,
+      "explanation": "She expected winter to be hardest, but « c'est la solitude qui m'a le plus pesé »: loneliness weighed on her most. « En fait » signals the contrast with what she expected.",
+      "glossary": [
+        {
+          "term": "la solitude",
+          "meaning": "loneliness"
+        },
+        {
+          "term": "peser",
+          "meaning": "to weigh on someone"
+        },
+        {
+          "term": "bénévole",
+          "meaning": "volunteer"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b1-reglement",
+      "section": "CE",
+      "cefr": "B1",
+      "targetNclc": 6,
+      "topic": "logement",
+      "passage": "Règlement de l'immeuble\nLes bacs de recyclage doivent être sortis le mercredi soir après 19 h et rentrés le jeudi avant 21 h. Les objets encombrants (meubles, électroménagers) ne sont pas ramassés avec les ordures : il faut prendre rendez-vous avec la Ville.",
+      "question": "Que faut-il faire pour se débarrasser d'un vieux réfrigérateur ?",
+      "options": [
+        "Le sortir le mercredi soir avec le recyclage",
+        "Le laisser devant l'immeuble le jeudi",
+        "Le mettre dans le bac à ordures",
+        "Prendre rendez-vous avec la Ville"
+      ],
+      "answerIndex": 3,
+      "explanation": "A fridge is an « électroménager », a bulky item (« objet encombrant »), and those require an appointment with the City.",
+      "glossary": [
+        {
+          "term": "se débarrasser de",
+          "meaning": "to get rid of"
+        },
+        {
+          "term": "encombrant",
+          "meaning": "bulky"
+        },
+        {
+          "term": "les ordures",
+          "meaning": "garbage"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b2-teletravail",
+      "section": "CE",
+      "cefr": "B2",
+      "targetNclc": 7,
+      "topic": "travail",
+      "passage": "Depuis la généralisation du télétravail, de nombreuses entreprises réduisent la taille de leurs bureaux. Pourtant, une étude récente montre que les employés ne veulent pas renoncer complètement au bureau : la majorité souhaite y venir deux ou trois jours par semaine, surtout pour les réunions d'équipe et les échanges informels, difficiles à reproduire à distance.",
+      "question": "Que révèle l'étude ?",
+      "options": [
+        "Les employés veulent travailler uniquement à distance",
+        "Les réunions à distance sont plus efficaces",
+        "La plupart des employés préfèrent alterner bureau et télétravail",
+        "Les entreprises agrandissent leurs bureaux"
+      ],
+      "answerIndex": 2,
+      "explanation": "« la majorité souhaite y venir deux ou trois jours par semaine »: most want a mix. « Pourtant » contrasts this with companies shrinking their offices.",
+      "glossary": [
+        {
+          "term": "renoncer à",
+          "meaning": "to give up"
+        },
+        {
+          "term": "à distance",
+          "meaning": "remotely"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b2-gaspillage",
+      "section": "CE",
+      "cefr": "B2",
+      "targetNclc": 7,
+      "topic": "alimentation",
+      "passage": "Le gaspillage alimentaire ne se joue pas seulement dans les supermarchés. Selon les experts, près de la moitié des aliments jetés le sont à la maison, souvent parce qu'on achète trop ou qu'on confond la date « meilleur avant », qui concerne la qualité, avec une date limite de consommation, qui concerne la sécurité.",
+      "question": "Selon le texte, quelle erreur fait-on souvent à la maison ?",
+      "options": [
+        "Acheter trop peu de nourriture",
+        "Croire qu'un produit est dangereux après sa date « meilleur avant »",
+        "Garder les aliments trop longtemps au réfrigérateur",
+        "Faire ses courses uniquement au supermarché"
+      ],
+      "answerIndex": 1,
+      "explanation": "People confuse « meilleur avant » (quality) with a safety date, so they throw away food that is still safe. The text says people buy too much, not too little.",
+      "glossary": [
+        {
+          "term": "le gaspillage",
+          "meaning": "waste"
+        },
+        {
+          "term": "jeter",
+          "meaning": "to throw away"
+        },
+        {
+          "term": "confondre",
+          "meaning": "to confuse"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b2-autobus",
+      "section": "CE",
+      "cefr": "B2",
+      "targetNclc": 7,
+      "topic": "transport",
+      "passage": "La Ville a décidé de rendre les autobus gratuits pour les moins de 18 ans. Pour le maire, il s'agit d'« habituer les jeunes au transport en commun avant qu'ils ne deviennent automobilistes ». L'opposition, elle, regrette que la mesure soit financée par une hausse du prix des stationnements au centre-ville.",
+      "question": "Quel est l'objectif principal de la mesure, selon le maire ?",
+      "options": [
+        "Donner aux jeunes l'habitude de prendre les transports en commun",
+        "Augmenter les revenus des stationnements",
+        "Réduire le nombre d'autobus",
+        "Encourager les jeunes à passer leur permis de conduire"
+      ],
+      "answerIndex": 0,
+      "explanation": "The mayor wants to « habituer les jeunes au transport en commun ». The parking price increase is how the opposition says it is funded, not the goal.",
+      "glossary": [
+        {
+          "term": "il s'agit de",
+          "meaning": "it is about"
+        },
+        {
+          "term": "une hausse",
+          "meaning": "an increase"
+        },
+        {
+          "term": "financer",
+          "meaning": "to fund"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b2-sommeil",
+      "section": "CE",
+      "cefr": "B2",
+      "targetNclc": 8,
+      "topic": "santé",
+      "passage": "Contrairement à une idée reçue, faire la grasse matinée le week-end ne permet pas vraiment de « rattraper » le sommeil perdu pendant la semaine. Les chercheurs constatent même que ce décalage régulier perturbe l'horloge biologique, un phénomène qu'ils comparent à un léger décalage horaire subi chaque lundi.",
+      "question": "Que pensent les chercheurs de la grasse matinée du week-end ?",
+      "options": [
+        "Elle permet de récupérer tout le sommeil perdu",
+        "Elle est conseillée aux personnes qui voyagent",
+        "Elle n'a aucun effet sur l'organisme",
+        "Elle dérègle l'horloge biologique au lieu de compenser le manque de sommeil"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sleeping in does not really make up for lost sleep, and « perturbe l'horloge biologique ». « Contrairement à une idée reçue » announces that a common belief is wrong.",
+      "glossary": [
+        {
+          "term": "une idée reçue",
+          "meaning": "a common misconception"
+        },
+        {
+          "term": "faire la grasse matinée",
+          "meaning": "to sleep in"
+        },
+        {
+          "term": "rattraper",
+          "meaning": "to catch up on"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-b2-benevolat",
+      "section": "CE",
+      "cefr": "B2",
+      "targetNclc": 8,
+      "topic": "société",
+      "passage": "Si les organismes communautaires manquent de bénévoles, ce n'est pas faute de bonne volonté, estime la directrice d'un centre d'entraide. « Les gens veulent aider, mais ils ont des horaires imprévisibles. Nous devons proposer des engagements plus courts et plus flexibles, plutôt que d'exiger une présence fixe chaque semaine. »",
+      "question": "Selon la directrice, pourquoi les organismes manquent-ils de bénévoles ?",
+      "options": [
+        "Les gens ne veulent plus aider les autres",
+        "Les organismes refusent les nouveaux bénévoles",
+        "Leurs exigences d'horaires ne conviennent pas à la vie des gens",
+        "Les bénévoles demandent à être payés"
+      ],
+      "answerIndex": 2,
+      "explanation": "« ce n'est pas faute de bonne volonté »: it is not a lack of goodwill. People have unpredictable schedules, so fixed weekly commitments don't fit their lives.",
+      "glossary": [
+        {
+          "term": "faute de",
+          "meaning": "for lack of"
+        },
+        {
+          "term": "imprévisible",
+          "meaning": "unpredictable"
+        },
+        {
+          "term": "exiger",
+          "meaning": "to require"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-c1-automatisation",
+      "section": "CE",
+      "cefr": "C1",
+      "targetNclc": 9,
+      "topic": "économie",
+      "passage": "Les études sur l'automatisation se suivent et ne se ressemblent pas. Là où certaines annoncent la disparition massive d'emplois, d'autres soulignent que les technologies transforment surtout les tâches au sein des métiers. Ce désaccord tient moins aux données qu'aux hypothèses : une tâche « automatisable » sur le plan technique ne l'est pas forcément sur le plan économique.",
+      "question": "D'après l'auteur, d'où vient le désaccord entre les études ?",
+      "options": [
+        "D'erreurs dans les données utilisées",
+        "Des hypothèses de départ, plus que des données elles-mêmes",
+        "Du nombre de métiers étudiés",
+        "De l'opposition entre économistes et ingénieurs"
+      ],
+      "answerIndex": 1,
+      "explanation": "« Ce désaccord tient moins aux données qu'aux hypothèses »: the disagreement comes from assumptions rather than data. « tenir à » means to stem from.",
+      "glossary": [
+        {
+          "term": "se suivre et ne pas se ressembler",
+          "meaning": "to follow one another and differ"
+        },
+        {
+          "term": "tenir à",
+          "meaning": "to stem from"
+        },
+        {
+          "term": "pas forcément",
+          "meaning": "not necessarily"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-c1-emprunts",
+      "section": "CE",
+      "cefr": "C1",
+      "targetNclc": 9,
+      "topic": "langue",
+      "passage": "Défendre le français ne consiste pas à le figer. Une langue qui refuse tout emprunt se coupe des réalités qu'elle prétend nommer ; à l'inverse, une langue qui accueille sans discernement finit par perdre sa capacité à créer ses propres mots. Tout l'enjeu est de trouver un équilibre entre ouverture et invention.",
+      "question": "Quelle est la position de l'auteur ?",
+      "options": [
+        "Le français doit s'ouvrir aux emprunts tout en continuant à créer ses propres mots",
+        "Le français doit refuser tous les mots étrangers",
+        "Les emprunts enrichissent toujours une langue",
+        "Il est impossible de créer de nouveaux mots en français"
+      ],
+      "answerIndex": 0,
+      "explanation": "The author rejects both extremes and calls for « un équilibre entre ouverture et invention ».",
+      "glossary": [
+        {
+          "term": "figer",
+          "meaning": "to freeze, fix in place"
+        },
+        {
+          "term": "un emprunt",
+          "meaning": "a borrowed word"
+        },
+        {
+          "term": "sans discernement",
+          "meaning": "indiscriminately"
+        },
+        {
+          "term": "l'enjeu",
+          "meaning": "what is at stake"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-c2-memoire",
+      "section": "CE",
+      "cefr": "C2",
+      "targetNclc": 10,
+      "topic": "sciences",
+      "passage": "On prête volontiers à la mémoire la fidélité d'un enregistrement. Or chaque souvenir que nous rappelons est en partie reconstruit : nous le complétons, l'ajustons à ce que nous savons aujourd'hui, et c'est cette version remaniée que nous rangeons à nouveau. Paradoxalement, les souvenirs les plus souvent racontés seraient donc aussi les moins fiables.",
+      "question": "Pourquoi l'auteur parle-t-il de paradoxe ?",
+      "options": [
+        "Parce que la mémoire fonctionne comme un enregistrement",
+        "Parce que les souvenirs anciens sont plus précis que les récents",
+        "Parce qu'on oublie plus vite ce qu'on raconte souvent",
+        "Parce que plus on se rappelle un souvenir, plus il change, alors qu'on le croit mieux conservé"
+      ],
+      "answerIndex": 3,
+      "explanation": "Each recall rebuilds the memory, so frequently told memories are the least reliable, the opposite of what we expect. The text says they become less reliable, not forgotten.",
+      "glossary": [
+        {
+          "term": "prêter à",
+          "meaning": "to attribute to"
+        },
+        {
+          "term": "or",
+          "meaning": "yet, however"
+        },
+        {
+          "term": "remanié",
+          "meaning": "reworked"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "ce-c2-urbanisme",
+      "section": "CE",
+      "cefr": "C2",
+      "targetNclc": 10,
+      "topic": "ville",
+      "passage": "L'urbanisme a longtemps traité la voiture comme une donnée naturelle, à laquelle la ville devait s'adapter. Les politiques actuelles renversent cette perspective sans toujours en mesurer le coût social : réduire la place de l'automobile est d'autant plus facile qu'on habite un quartier central, déjà bien desservi.",
+      "question": "Quelle réserve l'auteur exprime-t-il ?",
+      "options": [
+        "La voiture doit rester au centre de l'urbanisme",
+        "Les quartiers centraux sont mal desservis par les transports",
+        "Les politiques anti-voiture risquent de pénaliser davantage les habitants des quartiers mal desservis",
+        "Réduire la place de la voiture n'a aucun coût"
+      ],
+      "answerIndex": 2,
+      "explanation": "« sans toujours en mesurer le coût social »: giving up the car is easier in central, well-served areas, so others pay more. « d'autant plus … que » means all the more … because.",
+      "glossary": [
+        {
+          "term": "renverser",
+          "meaning": "to reverse"
+        },
+        {
+          "term": "desservi",
+          "meaning": "served (by transit)"
+        },
+        {
+          "term": "d'autant plus … que",
+          "meaning": "all the more … since"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    }
+  ]
+}

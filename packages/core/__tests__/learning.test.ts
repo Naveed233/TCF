@@ -69,6 +69,13 @@ describe('nextBestAction', () => {
   it('asks for data first', () => {
     expect(nextBestAction({ CO: 7, CE: 7, EE: null, EO: 6 }, 7)).toEqual({ skill: 'EE', reason: 'no-data' });
   });
+  it('starts with speaking, then writing, when nothing is known (app focus)', () => {
+    expect(nextBestAction({}, 7)).toEqual({ skill: 'EO', reason: 'no-data' });
+    expect(nextBestAction({ EO: 6 }, 7)).toEqual({ skill: 'EE', reason: 'no-data' });
+  });
+  it('breaks ties in focus order', () => {
+    expect(nextBestAction({ CO: 6, CE: 6, EE: 6, EO: 6 }, 7)).toEqual({ skill: 'EO', reason: 'below-target' });
+  });
   it('targets the weakest skill', () => {
     expect(nextBestAction({ CO: 7, CE: 8, EE: 6, EO: 5 }, 7)).toEqual({ skill: 'EO', reason: 'below-target' });
   });

@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { countWords, formatSeconds, TASK_SPECS, writingSet, type Phrase } from '@core/index';
+import { countWords, formatSeconds, TASK_SPECS, writingSet, type Feedback, type Phrase } from '@core/index';
 
 import { AccentBar, PhraseList, PhraseSheet, WordCounter } from '@/components/writing';
 import { Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
@@ -12,7 +12,6 @@ import { draftKey, type WritingSubmission } from '@/lib/state';
 import { useStore } from '@/lib/store';
 import { colors, font, radius, space, WIDE_BREAKPOINT } from '@/lib/theme';
 import { useCountdown } from '@/lib/useTimer';
-import type { Feedback } from '@core/index';
 
 const CHECKS = [
   'I answered every point in the instructions',
@@ -32,7 +31,9 @@ export default function WritingEditor() {
   const key = draftKey(params.setId, task);
   const text = state.drafts[key]?.text ?? '';
   const savedAt = state.drafts[key]?.updatedAt;
-  const [selection, setSelection] = useState({ start: text.length, end: text.length });
+  // Selection is remembered with the text it belongs to; if the text changed since (e.g. no
+  // selection event was fired), we insert at the end instead of a stale position.
+  const [selection, setSelection] = useState({ start: text.length, end: text.length, forText: text });
   const [showEnglish, setShowEnglish] = useState(false);
   const [phrasesOpen, setPhrasesOpen] = useState(false);
   const [checked, setChecked] = useState<string[]>([]);
@@ -53,15 +54,17 @@ export default function WritingEditor() {
 
   const setText = (value: string) => dispatch({ type: 'saveDraft', key, text: value, at: new Date().toISOString() });
   const insert = (snippet: string) => {
-    const start = Math.min(selection.start, text.length);
-    const end = Math.min(selection.end, text.length);
+    const fresh = selection.forText === text;
+    const start = fresh ? Math.min(selection.start, text.length) : text.length;
+    const end = fresh ? Math.min(selection.end, text.length) : text.length;
     const next = text.slice(0, start) + snippet + text.slice(end);
     setText(next);
     const pos = start + snippet.length;
-    setSelection({ start: pos, end: pos });
+    setSelection({ start: pos, end: pos, forText: next });
   };
   const insertPhrase = (p: Phrase) => {
-    const needsSpace = selection.start > 0 && !/\s$/.test(text.slice(0, selection.start));
+    const at = selection.forText === text ? selection.start : text.length;
+    const needsSpace = at > 0 && !/\s$/.test(text.slice(0, at));
     insert((needsSpace ? ' ' : '') + p.fr.replace(/\s*…\s*/g, ' ').trim() + ' ');
     setPhrasesOpen(false);
   };
@@ -145,7 +148,7 @@ export default function WritingEditor() {
         <TextInput
           value={text}
           onChangeText={setText}
-          onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
+          onSelectionChange={(e) => setSelection({ ...e.nativeEvent.selection, forText: text })}
           multiline
           placeholder="Écrivez votre texte ici…"
           style={styles.input}

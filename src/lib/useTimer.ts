@@ -1,33 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Countdown timer with pause/reset. Ticks once per second while running. */
-export function useCountdown(totalSeconds: number) {
+/** Countdown timer with pause/reset. Calls onDone once when it reaches zero. */
+export function useCountdown(totalSeconds: number, onDone?: () => void) {
   const [remaining, setRemaining] = useState(totalSeconds);
   const [running, setRunning] = useState(false);
-  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const remainingRef = useRef(totalSeconds);
+  const onDoneRef = useRef(onDone);
+
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
 
   useEffect(() => {
     if (!running) return;
-    interval.current = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) {
-          setRunning(false);
-          return 0;
-        }
-        return r - 1;
-      });
+    const id = setInterval(() => {
+      remainingRef.current = Math.max(0, remainingRef.current - 1);
+      setRemaining(remainingRef.current);
+      if (remainingRef.current === 0) {
+        setRunning(false);
+        onDoneRef.current?.();
+      }
     }, 1000);
-    return () => {
-      if (interval.current) clearInterval(interval.current);
-    };
+    return () => clearInterval(id);
   }, [running]);
 
   return {
     remaining,
     running,
-    start: () => setRunning(true),
+    start: () => {
+      if (remainingRef.current > 0) setRunning(true);
+    },
     pause: () => setRunning(false),
     reset: (seconds = totalSeconds) => {
+      remainingRef.current = seconds;
       setRunning(false);
       setRemaining(seconds);
     },

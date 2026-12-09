@@ -12,6 +12,8 @@ async function main() {
       speakingPrompts: content.SPEAKING_PROMPTS.length,
       examinerProfiles: content.EXAMINER_PROFILES.length,
       phrases: content.PHRASES.length,
+      readingItems: content.CE_ITEMS.length,
+      listeningItems: content.CO_ITEMS.length,
     };
     console.log('Content counts:', counts);
     if (problems.length) {

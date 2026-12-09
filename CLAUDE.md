@@ -21,8 +21,11 @@ Not affiliated with FEI or IRCC.
 - Surgical changes; match existing style; no speculative abstractions or features.
 
 ## Commands
-TBD: fill in from package.json after scaffolding. Do not guess commands.
-(lint · typecheck · unit tests · e2e web · build web · EAS Android build · supabase migrations)
+- `npm run lint` · `npm run typecheck` · `npm test` (Jest: core + app)
+- `npm run test:db` (migrations + RLS on PGlite) · `npm run test:functions` · `npm run check:functions` (Deno)
+- `npm run validate:content` · `npm run sync:functions` (copy shared files into Edge Functions)
+- `npm run export:web` (web build to dist/) · `npm run web` / `npm start` (dev)
+- Not set up yet: e2e suite in the repo, EAS Android build.
 
 ## Layout
 - src/app/             Expo Router screens (src/components, src/lib for the rest)

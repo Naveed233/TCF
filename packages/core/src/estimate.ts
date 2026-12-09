@@ -1,5 +1,8 @@
 import { overallNclc } from './nclc.ts';
-import { SKILLS, type Skill, type SkillLevels } from './types.ts';
+import { type Skill, type SkillLevels } from './types.ts';
+
+/** Speaking and writing are this app's focus, so they come first when skills tie or lack data. */
+export const FOCUS_ORDER: readonly Skill[] = ['EO', 'EE', 'CE', 'CO'];
 
 export const ESTIMATE = {
   /** Attempts considered per level (most recent). */
@@ -58,13 +61,13 @@ export type NextAction = { skill: Skill; reason: 'no-data' | 'weakest' | 'below-
 
 /**
  * The lowest skill decides eligibility, so always work on the weakest one.
- * Unknown skills come first (we can't plan without data). Ties follow SKILLS order.
+ * Unknown skills come first (we can't plan without data). Ties follow FOCUS_ORDER.
  */
 export function nextBestAction(levels: SkillLevels, target: number): NextAction {
-  const unknown = SKILLS.find((s) => levels[s] === null || levels[s] === undefined);
+  const unknown = FOCUS_ORDER.find((s) => levels[s] === null || levels[s] === undefined);
   if (unknown) return { skill: unknown, reason: 'no-data' };
-  let weakest: Skill = SKILLS[0];
-  for (const s of SKILLS) if ((levels[s] as number) < (levels[weakest] as number)) weakest = s;
+  let weakest: Skill = FOCUS_ORDER[0]!;
+  for (const s of FOCUS_ORDER) if ((levels[s] as number) < (levels[weakest] as number)) weakest = s;
   const overall = overallNclc(levels);
   if (overall !== null && overall >= target) return { skill: weakest, reason: 'maintain' };
   return { skill: weakest, reason: (levels[weakest] as number) < target ? 'below-target' : 'weakest' };

@@ -1,4 +1,4 @@
-import { contentProblems, EXAMINER_PROFILES, PHRASES, SPEAKING_PROMPTS, WRITING_SETS } from '../src/content';
+import { CE_ITEMS, CO_ITEMS, contentProblems, EXAMINER_PROFILES, itemsFor, PHRASES, PRACTICE_LEVELS, SPEAKING_PROMPTS, WRITING_SETS } from '../src/content';
 import { TASK_SPECS } from '../src/reference';
 
 describe('bundled content', () => {
@@ -27,6 +27,22 @@ describe('bundled content', () => {
     for (const c of all) {
       expect(c.provenance.license).toBe('original');
       expect(c.provenance.status).toBe('draft');
+    }
+  });
+
+  it('has reading and listening items at every practice level', () => {
+    for (const level of PRACTICE_LEVELS) {
+      expect(itemsFor('CE', level.id).length).toBeGreaterThan(0);
+      expect(itemsFor('CO', level.id).length).toBeGreaterThan(0);
+    }
+    expect(CE_ITEMS.length).toBeGreaterThanOrEqual(20);
+    expect(CO_ITEMS.length).toBeGreaterThanOrEqual(12);
+  });
+
+  it('every item has four distinct options and is marked draft', () => {
+    for (const item of [...CE_ITEMS, ...CO_ITEMS]) {
+      expect(item.provenance.status).toBe('draft');
+      expect(new Set(item.options).size).toBe(4);
     }
   });
 });

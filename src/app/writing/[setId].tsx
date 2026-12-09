@@ -1,0 +1,242 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+
+import { countWords, formatSeconds, TASK_SPECS, writingSet, type Phrase } from '@core/index';
+
+import { AccentBar, PhraseList, PhraseSheet, WordCounter } from '@/components/writing';
+import { Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
+import { callFunction, syncInsert } from '@/lib/backend';
+import { uuid } from '@/lib/ids';
+import { draftKey, type WritingSubmission } from '@/lib/state';
+import { useStore } from '@/lib/store';
+import { colors, font, radius, space, WIDE_BREAKPOINT } from '@/lib/theme';
+import { useCountdown } from '@/lib/useTimer';
+import type { Feedback } from '@core/index';
+
+const CHECKS = [
+  'I answered every point in the instructions',
+  'The register fits the reader (tu / vous)',
+  'I used linking words',
+  'I re-read agreements and verb endings',
+];
+
+export default function WritingEditor() {
+  const params = useLocalSearchParams<{ setId: string; task?: string }>();
+  const set = writingSet(params.setId);
+  const task = (Number(params.task) || 1) as 1 | 2 | 3;
+  const { state, dispatch } = useStore();
+  const { width } = useWindowDimensions();
+  const wide = width >= WIDE_BREAKPOINT;
+
+  const key = draftKey(params.setId, task);
+  const text = state.drafts[key]?.text ?? '';
+  const savedAt = state.drafts[key]?.updatedAt;
+  const [selection, setSelection] = useState({ start: text.length, end: text.length });
+  const [showEnglish, setShowEnglish] = useState(false);
+  const [phrasesOpen, setPhrasesOpen] = useState(false);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const timer = useCountdown(TASK_SPECS.writing.totalMinutes * 60);
+
+  if (!set) {
+    return (
+      <Screen>
+        <ErrorText>Writing set not found.</ErrorText>
+      </Screen>
+    );
+  }
+  const t = set.tasks.find((x) => x.task === task)!;
+  const spec = TASK_SPECS.writing.tasks.find((x) => x.task === task)!;
+  const words = countWords(text);
+
+  const setText = (value: string) => dispatch({ type: 'saveDraft', key, text: value, at: new Date().toISOString() });
+  const insert = (snippet: string) => {
+    const start = Math.min(selection.start, text.length);
+    const end = Math.min(selection.end, text.length);
+    const next = text.slice(0, start) + snippet + text.slice(end);
+    setText(next);
+    const pos = start + snippet.length;
+    setSelection({ start: pos, end: pos });
+  };
+  const insertPhrase = (p: Phrase) => {
+    const needsSpace = selection.start > 0 && !/\s$/.test(text.slice(0, selection.start));
+    insert((needsSpace ? ' ' : '') + p.fr.replace(/\s*…\s*/g, ' ').trim() + ' ');
+    setPhrasesOpen(false);
+  };
+
+  async function getFeedback() {
+    setBusy(true);
+    setError(null);
+    const result = await callFunction<{ feedback: Feedback; model: string; wordCount: number }>('grade-writing', {
+      setId: params.setId,
+      task,
+      text,
+      targetNclc: state.targetNclc,
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error.message);
+      return;
+    }
+    const submission: WritingSubmission = {
+      id: uuid(),
+      setId: params.setId,
+      task,
+      text,
+      wordCount: result.data.wordCount,
+      createdAt: new Date().toISOString(),
+      feedback: result.data.feedback,
+      model: result.data.model,
+    };
+    dispatch({ type: 'addWriting', submission });
+    void syncInsert('submissions', {
+      id: submission.id,
+      skill: 'EE',
+      task,
+      prompt_id: `${params.setId}:${task}`,
+      body: text,
+      word_count: submission.wordCount,
+      status: 'graded',
+      feedback: submission.feedback,
+      model: submission.model,
+      graded_at: submission.createdAt,
+    });
+    router.push({ pathname: '/writing/feedback/[id]', params: { id: submission.id } });
+  }
+
+  const editor = (
+    <View style={{ gap: space.md, flex: 1 }}>
+      <Segmented
+        options={set.tasks.map((x) => ({
+          value: x.task,
+          label: `Task ${x.task} · ${countWords(state.drafts[draftKey(set.id, x.task)]?.text ?? '')}w`,
+        }))}
+        value={task}
+        onChange={(v) => router.setParams({ task: String(v) })}
+      />
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Small>
+            {spec.label} · suggested {spec.suggestedMinutes[0]}–{spec.suggestedMinutes[1]} min
+          </Small>
+          <Chip label={showEnglish ? 'Hide English' : 'Show English'} selected={showEnglish} onPress={() => setShowEnglish((v) => !v)} />
+        </Row>
+        {t.task === 3 ? (
+          <View style={{ gap: space.sm }}>
+            <H2>{t.title_fr}</H2>
+            <Body>
+              <Body style={{ fontWeight: '700' }}>Document 1 · </Body>
+              {t.doc1_fr}
+            </Body>
+            <Body>
+              <Body style={{ fontWeight: '700' }}>Document 2 · </Body>
+              {t.doc2_fr}
+            </Body>
+          </View>
+        ) : null}
+        <Body style={{ fontWeight: '600' }}>{t.prompt_fr}</Body>
+        {showEnglish ? <Small>{t.prompt_en}</Small> : null}
+      </Card>
+
+      <View style={styles.editorBox}>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
+          multiline
+          placeholder="Écrivez votre texte ici…"
+          style={styles.input}
+          autoCorrect={false}
+          spellCheck={false}
+          autoCapitalize="sentences"
+          textAlignVertical="top"
+          accessibilityLabel={`Your answer for task ${task}`}
+        />
+        <AccentBar onKey={insert} />
+        <WordCounter count={words} range={spec.words} />
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Small>{savedAt ? `Saved on this device · ${new Date(savedAt).toLocaleTimeString()}` : 'Autosaves as you type'}</Small>
+          <Row>
+            {!wide ? <Button label="Phrases" variant="secondary" onPress={() => setPhrasesOpen(true)} /> : null}
+            <Button label="Clear" variant="ghost" onPress={() => setText('')} disabled={!text} />
+          </Row>
+        </Row>
+      </View>
+
+      <Card>
+        <H2>Before you submit</H2>
+        {CHECKS.map((c) => (
+          <Chip
+            key={c}
+            label={`${checked.includes(c) ? '✓' : '○'} ${c}`}
+            selected={checked.includes(c)}
+            onPress={() => setChecked((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
+          />
+        ))}
+        {error ? <ErrorText>{error}</ErrorText> : null}
+        <Button label="Get AI feedback" onPress={getFeedback} loading={busy} disabled={words < 5} />
+        {words < 5 ? <Small>Write a few sentences first.</Small> : null}
+        <Notice>{UNREVIEWED_NOTE}</Notice>
+      </Card>
+    </View>
+  );
+
+  return (
+    <Screen>
+      <Stack.Screen
+        options={{
+          title: set.theme,
+          headerRight: () => (
+            <Row style={{ paddingRight: space.md }}>
+              <Body style={{ fontVariant: ['tabular-nums'], color: timer.remaining < 300 ? colors.danger : colors.text }}>
+                ⏱ {formatSeconds(timer.remaining)}
+              </Body>
+              <Button label={timer.running ? 'Pause' : 'Start'} variant="ghost" onPress={timer.running ? timer.pause : timer.start} />
+            </Row>
+          ),
+        }}
+      />
+      {wide ? (
+        <View style={styles.wide}>
+          <View style={{ flex: 2 }}>{editor}</View>
+          <Card style={styles.sidePanel}>
+            <H2>Phrase bank</H2>
+            <PhraseList
+              skill="EE"
+              favourites={state.favouritePhrases}
+              onToggleFavourite={(id) => dispatch({ type: 'toggleFavouritePhrase', id })}
+              onInsert={insertPhrase}
+            />
+          </Card>
+        </View>
+      ) : (
+        editor
+      )}
+      <PhraseSheet
+        visible={phrasesOpen}
+        onClose={() => setPhrasesOpen(false)}
+        skill="EE"
+        favourites={state.favouritePhrases}
+        onToggleFavourite={(id) => dispatch({ type: 'toggleFavouritePhrase', id })}
+        onInsert={insertPhrase}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  wide: { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' },
+  sidePanel: { flex: 1, height: 640 },
+  editorBox: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: space.md,
+    gap: space.sm,
+  },
+  input: { minHeight: 220, fontSize: font.large, lineHeight: 26, color: colors.text, padding: space.sm },
+});

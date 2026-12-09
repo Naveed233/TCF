@@ -1,0 +1,49 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+
+import { initialState, migrate, reducer, type Action, type AppState } from './state';
+
+const STORAGE_KEY = 'nclc-prep:state:v1';
+const SAVE_DELAY_MS = 600;
+
+type Store = { state: AppState; dispatch: (action: Action) => void; ready: boolean };
+const StoreContext = createContext<Store | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const [ready, setReady] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((json) => {
+        if (!cancelled && json) dispatch({ type: 'hydrate', state: migrate(JSON.parse(json)) });
+      })
+      .catch((err) => console.warn('Could not load saved progress', err))
+      .finally(() => !cancelled && setReady(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Debounced autosave (drafts, progress). Only after the first load, so we never overwrite saved data with defaults.
+  useEffect(() => {
+    if (!ready) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((err) => console.warn('Autosave failed', err));
+    }, SAVE_DELAY_MS);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [state, ready]);
+
+  return <StoreContext.Provider value={{ state, dispatch, ready }}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): Store {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used inside StoreProvider');
+  return ctx;
+}

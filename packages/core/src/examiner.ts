@@ -98,3 +98,31 @@ export function afterDirective(
   if (directive.kind === 'challenge') return { ...state, challengesUsed: state.challengesUsed + 1 };
   return state;
 }
+
+/**
+ * Offline examiner: a fixed line for the directive, used when the AI server is not
+ * set up. Works for tasks 1 and 3 (questions come from the prompt's follow-ups).
+ * Task 2 needs the AI to answer the learner's questions, so it returns null there
+ * except for opening and closing.
+ */
+export function scriptedLine(directive: Directive, prompt: SpeakingPrompt, examinerTurnsSoFar: number): string | null {
+  const nextFollowUp = prompt.followUps[Math.max(0, examinerTurnsSoFar - 1) % Math.max(1, prompt.followUps.length)];
+  switch (directive.kind) {
+    case 'open':
+      if (prompt.task === 1) return `Bonjour. ${prompt.prompt_fr}`;
+      if (prompt.task === 2) return 'Bonjour, je vous écoute. Quelles sont vos questions ?';
+      return `Bonjour. Voici le sujet : ${prompt.prompt_fr} Qu'en pensez-vous ?`;
+    case 'close':
+      return 'Merci beaucoup, l’épreuve est terminée.';
+    case 'follow-up':
+      if (directive.focus === 'develop') return 'Pouvez-vous développer un peu, avec un exemple concret ?';
+      return nextFollowUp ?? 'Pouvez-vous m’en dire plus ?';
+    case 'interrupt':
+      return `Je me permets de vous interrompre. ${nextFollowUp ?? 'Pouvez-vous me donner un exemple précis ?'}`;
+    case 'challenge':
+      return directive.followUp;
+    case 'answer':
+    case 'twist':
+      return null;
+  }
+}

@@ -1,5 +1,5 @@
 import { examinerProfile, speakingPrompt } from '../src/content';
-import { afterDirective, nextDirective, speakingTiming, type DirectiveInput, type ExamTurn } from '../src/examiner';
+import { afterDirective, nextDirective, scriptedLine, speakingTiming, type DirectiveInput, type ExamTurn } from '../src/examiner';
 import { conversationMetrics } from '../src/speaking-metrics';
 
 const professional = examinerProfile('professional')!;
@@ -134,5 +134,23 @@ describe('conversationMetrics', () => {
 
   it('handles an empty conversation', () => {
     expect(conversationMetrics([])).toMatchObject({ learnerTurns: 0, avgWordsPerTurn: 0, avgResponseDelayMs: null });
+  });
+});
+
+describe('scriptedLine (offline examiner)', () => {
+  it('opens every task and closes', () => {
+    expect(scriptedLine({ kind: 'open' }, t1, 0)).toContain(t1.prompt_fr);
+    expect(scriptedLine({ kind: 'open' }, t3, 0)).toContain(t3.prompt_fr);
+    expect(scriptedLine({ kind: 'open' }, t2, 0)).toContain('questions');
+    expect(scriptedLine({ kind: 'close' }, t1, 3)).toContain('terminée');
+  });
+  it('uses the prompt follow-ups for new questions and challenges', () => {
+    expect(scriptedLine({ kind: 'follow-up', focus: 'new-question' }, t1, 1)).toBe(t1.followUps[0]);
+    expect(scriptedLine({ kind: 'follow-up', focus: 'new-question' }, t1, 2)).toBe(t1.followUps[1]);
+    expect(scriptedLine({ kind: 'challenge', followUp: 'Objection ?' }, t3, 1)).toBe('Objection ?');
+  });
+  it('cannot answer role-play questions without the AI', () => {
+    expect(scriptedLine({ kind: 'answer' }, t2, 1)).toBeNull();
+    expect(scriptedLine({ kind: 'twist', twistId: 'date' }, t2, 1)).toBeNull();
   });
 });

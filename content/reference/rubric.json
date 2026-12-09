@@ -1,0 +1,113 @@
+{
+  "id": "rubric",
+  "title": "Self-assessment and AI feedback rubric for writing (EE) and speaking (EO)",
+  "source_url": "https://github.com/VREAD-corp/tcf-canada-entrainement",
+  "retrieved_at": "2026-12-09",
+  "effective_from": null,
+  "effective_to": null,
+  "status": "secondary",
+  "license": "CC-BY",
+  "attribution": "Adapted from Objectif NCLC, READ FRANCE SAS, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), modified: translated to English, condensed and re-worded.",
+  "notes": "Not the official FEI marking grid. The overall band is the band most criteria fall in (ties go to the lower band). The lowest criterion is the learner's priority.",
+  "bands": [
+    { "band": 1, "label": "NCLC 4–5", "nclc": 4, "score": [4, 6] },
+    { "band": 2, "label": "NCLC 6", "nclc": 6, "score": [7, 9] },
+    { "band": 3, "label": "NCLC 7", "nclc": 7, "score": [10, 11] },
+    { "band": 4, "label": "NCLC 8", "nclc": 8, "score": [12, 13] },
+    { "band": 5, "label": "NCLC 9+", "nclc": 9, "score": [14, 20] }
+  ],
+  "skills": {
+    "EE": [
+      {
+        "id": "task",
+        "name": "Task completion",
+        "descriptors": [
+          "The main message gets across, but required points are missing; word count sometimes out of range.",
+          "All required points are there, simply; the text type is respected.",
+          "The instructions are fully covered with relevant detail; register (tu/vous, tone) suits the reader.",
+          "The task is handled precisely and with nuance; in task 3 both viewpoints are rephrased, not copied.",
+          "Effective, convincing text, fully adapted to the reader and purpose, nothing superfluous."
+        ]
+      },
+      {
+        "id": "organisation",
+        "name": "Organisation and cohesion",
+        "descriptors": [
+          "Sentences placed side by side, few links (et, mais).",
+          "Simple, linear organisation; common connectors (d'abord, ensuite, parce que).",
+          "Clear paragraphs; varied connectors (cependant, en effet, par conséquent).",
+          "Structured argument: introduction, contrasting ideas, personal conclusion.",
+          "Smooth progression; natural, varied transitions, including implicit ones."
+        ]
+      },
+      {
+        "id": "vocabulary",
+        "name": "Vocabulary",
+        "descriptors": [
+          "Basic vocabulary, frequent repetition; some words missing.",
+          "Enough vocabulary for everyday topics; some approximations.",
+          "Fairly varied and precise vocabulary; little repetition.",
+          "Precise vocabulary, including on social topics; fitting idiomatic expressions.",
+          "Rich, nuanced vocabulary chosen with accuracy."
+        ]
+      },
+      {
+        "id": "grammar",
+        "name": "Grammar and spelling",
+        "descriptors": [
+          "Frequent errors that sometimes block understanding.",
+          "Simple structures controlled; errors in agreement and past tenses.",
+          "Good control of common tenses (passé composé, imparfait, futur, conditionnel); errors do not bother the reader.",
+          "Complex sentences (relative clauses, common subjunctive) mostly correct; careful spelling.",
+          "Rare errors, quickly fixed on re-reading; varied, confident syntax."
+        ]
+      }
+    ],
+    "EO": [
+      {
+        "id": "task",
+        "name": "Task completion",
+        "descriptors": [
+          "Answers simple questions briefly; needs help to keep going.",
+          "Develops answers on familiar topics; in task 2 asks the essential questions.",
+          "Keeps the conversation going; in task 2 gets all useful information; in task 3 gives a justified opinion.",
+          "Argues with examples and reacts to the examiner's objections.",
+          "Nuanced, convincing argument; adapts easily to any follow-up."
+        ]
+      },
+      {
+        "id": "fluency",
+        "name": "Fluency",
+        "descriptors": [
+          "Many pauses and hesitations; sentences often unfinished.",
+          "Slow but continuous on known topics; hesitates to rephrase.",
+          "Speaks with some ease; pauses are for ideas rather than words.",
+          "Steady pace, even on less familiar topics.",
+          "Speaks spontaneously, without apparent effort."
+        ]
+      },
+      {
+        "id": "language",
+        "name": "Vocabulary and grammar",
+        "descriptors": [
+          "Basic vocabulary; frequent errors in tenses and agreement.",
+          "Enough everyday vocabulary; simple structures correct.",
+          "Fairly varied vocabulary; good control of common tenses; sometimes self-corrects.",
+          "Precise vocabulary; frequent complex structures, mostly correct.",
+          "High precision; rare, minor errors."
+        ]
+      },
+      {
+        "id": "interaction",
+        "name": "Pronunciation and interaction",
+        "descriptors": [
+          "Understandable with effort from the listener.",
+          "Generally understandable; accent sometimes gets in the way.",
+          "Clear and understandable; uses polite and turn-taking expressions.",
+          "Natural intonation; follows up, rephrases, checks understanding.",
+          "Expressive intonation; manages the exchange like an experienced speaker."
+        ]
+      }
+    ]
+  }
+}

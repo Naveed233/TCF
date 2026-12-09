@@ -1,0 +1,18 @@
+{
+  "id": "tcf-question-weights",
+  "title": "Points per question in TCF CO and CE, by position",
+  "source_url": "https://freetcf.com/free-practice-tests",
+  "retrieved_at": "2026-12-09",
+  "effective_from": null,
+  "effective_to": null,
+  "status": "secondary",
+  "notes": "Widely circulated by prep sites, not published by FEI. The six groups sum to exactly 699, the official maximum. Mock results that use it are estimates.",
+  "groups": [
+    { "from": 1, "to": 4, "cefr": "A1", "points": 3 },
+    { "from": 5, "to": 10, "cefr": "A2", "points": 9 },
+    { "from": 11, "to": 19, "cefr": "B1", "points": 15 },
+    { "from": 20, "to": 29, "cefr": "B2", "points": 21 },
+    { "from": 30, "to": 35, "cefr": "C1", "points": 26 },
+    { "from": 36, "to": 39, "cefr": "C2", "points": 33 }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "nclc-tcf-canada",
+  "title": "TCF Canada score to NCLC level (IRCC equivalency table)",
+  "source_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html",
+  "secondary_sources": [
+    "Objectif NCLC, grilles-nclc (CC BY 4.0, READ FRANCE SAS), which reproduces the IRCC table from the IRCC page modified 2026-06-22"
+  ],
+  "retrieved_at": "2026-12-09",
+  "effective_from": null,
+  "effective_to": null,
+  "notes": "verified = official IRCC text seen through a web search snippet (page not opened from this environment). secondary = two independent non-official sources agree. Re-check the IRCC page before each release.",
+  "bands": [
+    { "nclc": 10, "CO": [549, 699], "CE": [549, 699], "EE": [16, 20], "EO": [16, 20], "status": "secondary" },
+    { "nclc": 9, "CO": [523, 548], "CE": [524, 548], "EE": [14, 15], "EO": [14, 15], "status": "secondary" },
+    { "nclc": 8, "CO": [503, 522], "CE": [499, 523], "EE": [12, 13], "EO": [12, 13], "status": "secondary" },
+    { "nclc": 7, "CO": [458, 502], "CE": [453, 498], "EE": [10, 11], "EO": [10, 11], "status": "verified" },
+    { "nclc": 6, "CO": [398, 457], "CE": [406, 452], "EE": [7, 9], "EO": [7, 9], "status": "verified" },
+    { "nclc": 5, "CO": [369, 397], "CE": [375, 405], "EE": [6, 6], "EO": [6, 6], "status": "secondary" },
+    { "nclc": 4, "CO": [331, 368], "CE": [342, 374], "EE": [4, 5], "EO": [4, 5], "status": "verified" }
+  ]
+}

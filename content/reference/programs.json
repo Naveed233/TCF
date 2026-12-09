@@ -1,0 +1,40 @@
+{
+  "id": "programs",
+  "title": "What NCLC levels unlock (Canada immigration and citizenship)",
+  "source_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html",
+  "retrieved_at": "2026-12-09",
+  "effective_from": null,
+  "effective_to": null,
+  "status": "secondary",
+  "notes": "Rules change. Always link the user to the official page. Quebec uses its own scale and is shown for information only.",
+  "programs": [
+    {
+      "id": "ee-french-bonus",
+      "name": "Express Entry French bonus points",
+      "description": "Up to 50 extra CRS points (25 if your English is CLB 4 or lower or untested; 50 with CLB 5+ in English).",
+      "minimum": { "CO": 7, "CE": 7, "EE": 7, "EO": 7 },
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/check-score/crs-criteria.html"
+    },
+    {
+      "id": "ee-french-category",
+      "name": "Express Entry French-language draws",
+      "description": "Category-based invitation rounds for strong French speakers.",
+      "minimum": { "CO": 7, "CE": 7, "EE": 7, "EO": 7 },
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/submit-profile/rounds-invitations/category-based-selection.html"
+    },
+    {
+      "id": "francophone-mobility",
+      "name": "Francophone Mobility work permit",
+      "description": "Work permit for French speakers outside Quebec.",
+      "minimum": { "CO": 5, "EO": 5 },
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/special-instructions/francophone-mobility/eligibility.html"
+    },
+    {
+      "id": "citizenship",
+      "name": "Canadian citizenship language proof",
+      "description": "Speaking and listening at NCLC 4 or higher.",
+      "minimum": { "CO": 4, "EO": 4 },
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/language-proof.html"
+    }
+  ]
+}

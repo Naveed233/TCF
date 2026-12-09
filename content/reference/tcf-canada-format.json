@@ -1,0 +1,17 @@
+{
+  "id": "tcf-canada-format",
+  "title": "TCF Canada test format",
+  "source_url": "https://www.france-education-international.fr/test/tcf-canada?langue=fr",
+  "retrieved_at": "2026-12-09",
+  "effective_from": null,
+  "effective_to": null,
+  "status": "verified",
+  "notes": "Official FEI text seen through a web search snippet. Results are valid for 2 years.",
+  "resultValidityYears": 2,
+  "sections": [
+    { "skill": "CO", "name": "Compréhension orale", "kind": "mcq", "questions": 39, "minutes": 35, "scoreMin": 0, "scoreMax": 699 },
+    { "skill": "CE", "name": "Compréhension écrite", "kind": "mcq", "questions": 39, "minutes": 60, "scoreMin": 0, "scoreMax": 699 },
+    { "skill": "EE", "name": "Expression écrite", "kind": "tasks", "tasks": 3, "minutes": 60, "scoreMin": 0, "scoreMax": 20 },
+    { "skill": "EO", "name": "Expression orale", "kind": "tasks", "tasks": 3, "minutes": 12, "scoreMin": 0, "scoreMax": 20 }
+  ]
+}

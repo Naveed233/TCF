@@ -76,3 +76,27 @@ export const WordLookupSchema = z.object({
 });
 
 export type WordLookup = z.infer<typeof WordLookupSchema>;
+
+export const MOMENT_KINDS = ['froze', 'repeated', 'short', 'off-topic', 'misunderstood', 'filler', 'good-recovery'] as const;
+
+/** Speaking feedback = rubric feedback + "conversation review" moments quoted from the transcript. */
+export const SpeakingFeedbackSchema = FeedbackSchema.extend({
+  moments: z.array(
+    z.object({
+      quote: z.string(),
+      kind: z.enum(MOMENT_KINDS),
+      tip: z.string(),
+    }),
+  ),
+});
+
+export type SpeakingFeedback = z.infer<typeof SpeakingFeedbackSchema>;
+
+/** What the examiner model returns for one turn. */
+export const ExaminerReplySchema = z.object({
+  utterance: z.string(),
+});
+
+export type ExaminerReply = z.infer<typeof ExaminerReplySchema>;
+
+export const DIRECTIVE_KINDS = ['open', 'follow-up', 'interrupt', 'answer', 'twist', 'challenge', 'close'] as const;

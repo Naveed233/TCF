@@ -1,0 +1,154 @@
+{
+  "sets": [
+    {
+      "id": "ee-logement",
+      "theme": "Logement",
+      "tasks": [
+        {
+          "task": 1,
+          "prompt_fr": "Vous venez d'emménager dans un nouvel appartement. Vous écrivez un message à un ami pour lui décrire votre logement et l'inviter à venir le voir. (60 à 120 mots)",
+          "prompt_en": "You have just moved into a new apartment. Write a message to a friend describing your home and inviting them to come and see it. (60 to 120 words)"
+        },
+        {
+          "task": 2,
+          "prompt_fr": "Sur le site de votre quartier, vous écrivez un article pour raconter votre expérience de recherche de logement et donner des conseils aux nouveaux arrivants. (120 à 150 mots)",
+          "prompt_en": "On your neighbourhood website, write an article about your experience looking for housing and give advice to newcomers. (120 to 150 words)"
+        },
+        {
+          "task": 3,
+          "title_fr": "Vaut-il mieux être propriétaire ou locataire ?",
+          "doc1_fr": "Pour Nadia, 34 ans, acheter son appartement a été la meilleure décision de sa vie : « Au lieu de payer un loyer chaque mois, je construis un patrimoine. Je peux aussi faire les travaux que je veux, sans demander la permission à personne. »",
+          "doc2_fr": "Marc, 41 ans, préfère rester locataire : « Avec un crédit sur vingt-cinq ans, on n'est plus libre de déménager. Si je trouve un emploi dans une autre ville, je pars le mois suivant. Et quand le chauffe-eau tombe en panne, c'est le propriétaire qui paie. »",
+          "prompt_fr": "Vous écrivez un texte pour le site d'un journal. Présentez les deux points de vue, puis donnez votre opinion en la justifiant. (120 à 180 mots)",
+          "prompt_en": "Write a text for a newspaper website. Present both points of view, then give and justify your own opinion. (120 to 180 words)"
+        }
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "ee-travail",
+      "theme": "Travail",
+      "tasks": [
+        {
+          "task": 1,
+          "prompt_fr": "Vous ne pourrez pas venir au travail demain. Vous écrivez un message à votre collègue pour l'en informer, expliquer pourquoi et lui demander de vous remplacer à une réunion. (60 à 120 mots)",
+          "prompt_en": "You can't come to work tomorrow. Write a message to your colleague telling them, explaining why, and asking them to replace you at a meeting. (60 to 120 words)"
+        },
+        {
+          "task": 2,
+          "prompt_fr": "Le blog de votre entreprise demande aux employés de raconter leur premier jour de travail. Vous racontez le vôtre : ce qui s'est passé, vos impressions et ce que vous avez appris. (120 à 150 mots)",
+          "prompt_en": "Your company blog asks employees to describe their first day at work. Describe yours: what happened, how you felt and what you learned. (120 to 150 words)"
+        },
+        {
+          "task": 3,
+          "title_fr": "La semaine de quatre jours",
+          "doc1_fr": "Selon une entreprise de logiciels qui l'a adoptée, la semaine de quatre jours a réduit les absences de 30 %. « Nos employés sont plus reposés et plus concentrés. Ils font le même travail en moins de temps », affirme sa directrice.",
+          "doc2_fr": "Pour un propriétaire de restaurant, ce modèle est impossible à appliquer partout : « Mes clients viennent sept jours sur sept. Si mes cuisiniers travaillent moins, je dois embaucher plus de personnel, et mes prix vont augmenter. »",
+          "prompt_fr": "Vous écrivez un texte pour un forum en ligne. Présentez les deux points de vue, puis donnez votre opinion en la justifiant. (120 à 180 mots)",
+          "prompt_en": "Write a text for an online forum. Present both points of view, then give and justify your own opinion. (120 to 180 words)"
+        }
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "ee-loisirs",
+      "theme": "Loisirs",
+      "tasks": [
+        {
+          "task": 1,
+          "prompt_fr": "Vous organisez une sortie au parc samedi prochain. Vous écrivez un message à vos voisins pour les inviter : vous précisez le lieu, l'heure et ce qu'ils doivent apporter. (60 à 120 mots)",
+          "prompt_en": "You are organising a trip to the park next Saturday. Write a message inviting your neighbours, giving the place, the time and what they should bring. (60 to 120 words)"
+        },
+        {
+          "task": 2,
+          "prompt_fr": "Vous avez participé à un festival dans votre ville. Vous écrivez un article pour le journal local : vous décrivez l'événement et vous dites ce que vous avez aimé ou moins aimé. (120 à 150 mots)",
+          "prompt_en": "You attended a festival in your city. Write an article for the local newspaper describing the event and saying what you liked or disliked. (120 to 150 words)"
+        },
+        {
+          "task": 3,
+          "title_fr": "Les écrans pendant les vacances",
+          "doc1_fr": "Une psychologue conseille de « se déconnecter complètement » pendant les vacances : « Sans téléphone, on dort mieux, on parle davantage avec sa famille et on profite vraiment des lieux qu'on visite. »",
+          "doc2_fr": "Pour Karim, voyageur passionné, son téléphone est indispensable : « Il me sert de carte, de traducteur et d'appareil photo. Et grâce aux appels vidéo, mes parents voient mes voyages en direct. »",
+          "prompt_fr": "Vous écrivez un texte pour un magazine. Présentez les deux points de vue, puis donnez votre opinion en la justifiant. (120 à 180 mots)",
+          "prompt_en": "Write a text for a magazine. Present both points of view, then give and justify your own opinion. (120 to 180 words)"
+        }
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "ee-etudes",
+      "theme": "Études et formation",
+      "tasks": [
+        {
+          "task": 1,
+          "prompt_fr": "Vous voulez suivre un cours de français le soir. Vous écrivez un message à l'école de langues pour demander des informations sur les horaires, le prix et le niveau des cours. (60 à 120 mots)",
+          "prompt_en": "You want to take an evening French course. Write a message to the language school asking about the schedule, the price and the course levels. (60 to 120 words)"
+        },
+        {
+          "task": 2,
+          "prompt_fr": "Sur un forum pour immigrants, vous racontez comment vous avez appris une nouvelle compétence (langue, métier, sport…) et vous donnez des conseils à ceux qui veulent faire la même chose. (120 à 150 mots)",
+          "prompt_en": "On a forum for immigrants, describe how you learned a new skill (a language, a trade, a sport…) and give advice to people who want to do the same. (120 to 150 words)"
+        },
+        {
+          "task": 3,
+          "title_fr": "Apprendre en ligne ou en classe ?",
+          "doc1_fr": "Selon Julie, étudiante et mère de deux enfants, les cours en ligne ont changé sa vie : « J'étudie quand mes enfants dorment. Je n'ai pas besoin de transport et je peux revoir les vidéos autant de fois que nécessaire. »",
+          "doc2_fr": "Un professeur d'université observe que beaucoup d'étudiants en ligne abandonnent : « Seul devant un écran, on perd vite sa motivation. En classe, on pose ses questions directement et on apprend aussi des autres. »",
+          "prompt_fr": "Vous écrivez un texte pour le site d'une association. Présentez les deux points de vue, puis donnez votre opinion en la justifiant. (120 à 180 mots)",
+          "prompt_en": "Write a text for an association's website. Present both points of view, then give and justify your own opinion. (120 to 180 words)"
+        }
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "ee-environnement",
+      "theme": "Environnement",
+      "tasks": [
+        {
+          "task": 1,
+          "prompt_fr": "Votre immeuble va installer des bacs de compost. Vous écrivez un message aux autres résidents pour expliquer comment les utiliser et pourquoi c'est utile. (60 à 120 mots)",
+          "prompt_en": "Your building is installing compost bins. Write a message to the other residents explaining how to use them and why they are useful. (60 to 120 words)"
+        },
+        {
+          "task": 2,
+          "prompt_fr": "Vous avez décidé de changer une habitude pour protéger l'environnement (transport, alimentation, achats…). Vous écrivez un article de blog pour raconter ce changement et ses résultats. (120 à 150 mots)",
+          "prompt_en": "You decided to change a habit to protect the environment (transport, food, shopping…). Write a blog post describing this change and its results. (120 to 150 words)"
+        },
+        {
+          "task": 3,
+          "title_fr": "Faut-il interdire les voitures au centre-ville ?",
+          "doc1_fr": "Depuis que le centre de sa ville est réservé aux piétons et aux vélos, Sophie, commerçante, voit plus de clients : « Les gens se promènent, prennent leur temps et entrent dans les boutiques. L'air est aussi beaucoup plus propre. »",
+          "doc2_fr": "Pour Ahmed, qui habite en banlieue, cette mesure est injuste : « Il n'y a pas de bus direct depuis chez moi. Sans voiture, je mets une heure et demie pour aller travailler. Ce sont toujours les mêmes qui paient. »",
+          "prompt_fr": "Vous écrivez un texte pour le site de votre mairie. Présentez les deux points de vue, puis donnez votre opinion en la justifiant. (120 à 180 mots)",
+          "prompt_en": "Write a text for your city hall's website. Present both points of view, then give and justify your own opinion. (120 to 180 words)"
+        }
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    },
+    {
+      "id": "ee-sante",
+      "theme": "Santé et vie quotidienne",
+      "tasks": [
+        {
+          "task": 1,
+          "prompt_fr": "Vous avez rendez-vous chez le médecin la semaine prochaine, mais vous devez changer la date. Vous écrivez un message à la clinique pour expliquer la situation et proposer d'autres disponibilités. (60 à 120 mots)",
+          "prompt_en": "You have a doctor's appointment next week but need to change the date. Write a message to the clinic explaining the situation and suggesting other times you are available. (60 to 120 words)"
+        },
+        {
+          "task": 2,
+          "prompt_fr": "Le magazine de votre centre sportif cherche des témoignages. Vous racontez comment le sport a changé votre vie quotidienne et vous encouragez les lecteurs à essayer. (120 à 150 mots)",
+          "prompt_en": "Your sports centre's magazine is looking for stories. Describe how sport changed your daily life and encourage readers to try it. (120 to 150 words)"
+        },
+        {
+          "task": 3,
+          "title_fr": "Taxer les boissons sucrées ?",
+          "doc1_fr": "Un médecin nutritionniste soutient la taxe : « Quand une boisson coûte plus cher, on en achète moins. L'argent de la taxe pourrait aussi financer des activités sportives dans les écoles. »",
+          "doc2_fr": "Une association de consommateurs s'y oppose : « Cette taxe touche surtout les familles modestes. Il vaudrait mieux expliquer aux gens comment bien manger que les punir avec des prix plus élevés. »",
+          "prompt_fr": "Vous écrivez un texte pour un forum de discussion. Présentez les deux points de vue, puis donnez votre opinion en la justifiant. (120 à 180 mots)",
+          "prompt_en": "Write a text for a discussion forum. Present both points of view, then give and justify your own opinion. (120 to 180 words)"
+        }
+      ],
+      "provenance": { "source": "ai-drafted", "model": "claude-opus-5-5", "createdAt": "2026-12-09", "license": "original", "attribution": null, "status": "draft", "reviewedBy": null, "reviewedAt": null }
+    }
+  ]
+}

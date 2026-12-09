@@ -1,0 +1,27 @@
+{
+  "id": "task-specs",
+  "title": "TCF Canada writing and speaking task specifications",
+  "source_url": "https://www.france-education-international.fr/test/tcf-canada?langue=fr",
+  "retrieved_at": "2026-12-09",
+  "effective_from": null,
+  "effective_to": null,
+  "status": "secondary",
+  "notes": "Three independent prep sources agree (Objectif NCLC, openexam-hub, a prep-site screenshot). The suggested writing time split is advice, not an exam rule.",
+  "writing": {
+    "totalMinutes": 60,
+    "reviewMinutes": 5,
+    "tasks": [
+      { "task": 1, "label": "Short message", "words": [60, 120], "suggestedMinutes": [10, 12] },
+      { "task": 2, "label": "Article, blog post or letter", "words": [120, 150], "suggestedMinutes": [18, 20] },
+      { "task": 3, "label": "Opinion text comparing two documents", "words": [120, 180], "suggestedMinutes": [23, 25] }
+    ]
+  },
+  "speaking": {
+    "totalMinutes": 12,
+    "tasks": [
+      { "task": 1, "label": "Guided interview (no preparation)", "prepSeconds": 0, "talkSeconds": 120 },
+      { "task": 2, "label": "Interaction: you ask the questions", "prepSeconds": 120, "talkSeconds": 210 },
+      { "task": 3, "label": "Give and defend your opinion", "prepSeconds": 0, "talkSeconds": 270 }
+    ]
+  }
+}

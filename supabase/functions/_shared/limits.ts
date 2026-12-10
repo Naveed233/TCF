@@ -9,6 +9,19 @@ export const DAILY_LIMITS = {
 
 export type QuotaKind = keyof typeof DAILY_LIMITS;
 
+/**
+ * AI calls per UTC day for all users together. Anonymous accounts are free to create, so this,
+ * not the per-user quota, is what bounds daily spend. Override with the AI_GLOBAL_DAILY_LIMIT
+ * secret; 0 turns AI off for everyone.
+ */
+export const GLOBAL_DAILY_LIMIT_DEFAULT = 500;
+
+/** Reads the AI_GLOBAL_DAILY_LIMIT secret: a whole number ≥ 0, else the default. */
+export function globalDailyLimit(raw: string | undefined): number {
+  if (raw === undefined || !/^\d+$/.test(raw.trim())) return GLOBAL_DAILY_LIMIT_DEFAULT;
+  return Number(raw.trim());
+}
+
 export const MAX_TURNS = 60;
 export const MAX_TURN_CHARS = 2000;
 export const MAX_TEXT_CHARS = 4000;

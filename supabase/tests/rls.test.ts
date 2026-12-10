@@ -191,6 +191,57 @@ describe('ai quotas', () => {
   });
 });
 
+describe('global AI cap (take_ai_quota)', () => {
+  const take = (user: string, kind: string, limit: number, globalLimit: number) =>
+    as('service_role', null, (q) =>
+      q<{ r: string }>(`select public.take_ai_quota($1, $2, $3, $4) as r`, [user, kind, limit, globalLimit]),
+    ).then((res) => res.rows[0]!.r);
+  const globalCalls = () =>
+    as('service_role', null, (q) =>
+      q<{ calls: number }>(`select calls from public.ai_usage_global where day = (now() at time zone 'utc')::date`),
+    ).then((res) => res.rows[0]?.calls ?? 0);
+  const userCount = (user: string, kind: string) =>
+    as('service_role', null, (q) =>
+      q<{ count: number }>(`select count from public.ai_usage where user_id = $1 and kind = $2`, [user, kind]),
+    ).then((res) => res.rows[0]?.count ?? 0);
+
+  it('users cannot call take_ai_quota or read the global counter', async () => {
+    await rejects(
+      as('authenticated', A, (q) => q(`select public.take_ai_quota($1, 'grade-writing', 10, 100)`, [A])),
+      /permission denied/,
+    );
+    await rejects(as('authenticated', A, (q) => q(`select * from public.ai_usage_global`)), /permission denied/);
+    await rejects(as('anon', null, (q) => q(`select * from public.ai_usage_global`)), /permission denied/);
+  });
+
+  it('counts calls from every user against one daily cap', async () => {
+    const start = await globalCalls();
+    assert.equal(await take(A, 'grade-writing', 10, start + 2), 'ok');
+    assert.equal(await take(B, 'grade-writing', 10, start + 2), 'ok');
+    assert.equal(await globalCalls(), start + 2);
+    // Cap reached: refused for both users, and neither the counter nor their quota moves.
+    const beforeB = await userCount(B, 'grade-writing');
+    assert.equal(await take(B, 'grade-writing', 10, start + 2), 'global');
+    assert.equal(await take(A, 'grade-writing', 10, start + 2), 'global');
+    assert.equal(await globalCalls(), start + 2);
+    assert.equal(await userCount(B, 'grade-writing'), beforeB);
+  });
+
+  it("a user's own limit refuses without using up the global cap", async () => {
+    const start = await globalCalls();
+    assert.equal(await take(A, 'grade-speaking', 1, start + 10), 'ok');
+    assert.equal(await take(A, 'grade-speaking', 1, start + 10), 'user');
+    assert.equal(await globalCalls(), start + 1);
+    assert.equal(await userCount(A, 'grade-speaking'), 1);
+  });
+
+  it('a global limit of 0 turns AI off for everyone', async () => {
+    const start = await globalCalls();
+    assert.equal(await take(B, 'examiner-turn', 150, 0), 'global');
+    assert.equal(await globalCalls(), start);
+  });
+});
+
 describe('recordings storage', () => {
   it('users can only write and read inside their own folder', async () => {
     await as('authenticated', A, (q) =>

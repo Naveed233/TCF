@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { HttpError } from './http.ts';
-import { DAILY_LIMITS, type QuotaKind } from './limits.ts';
+import { DAILY_LIMITS, globalDailyLimit, type QuotaKind } from './limits.ts';
 
 function env(...names: string[]): string {
   for (const name of names) {
@@ -31,18 +31,22 @@ export function serviceClient(): SupabaseClient {
   });
 }
 
-/** Takes one unit of today's quota or throws 429. */
+/** Takes one unit of today's global cap and of the user's quota, or throws 429. */
 export async function takeQuota(userId: string, kind: QuotaKind): Promise<void> {
-  const { data, error } = await serviceClient().rpc('consume_ai_quota', {
+  const { data, error } = await serviceClient().rpc('take_ai_quota', {
     p_user: userId,
     p_kind: kind,
     p_limit: DAILY_LIMITS[kind],
+    p_global_limit: globalDailyLimit(Deno.env.get('AI_GLOBAL_DAILY_LIMIT')),
   });
   if (error) {
     console.error('Quota check failed', error);
     throw new HttpError(500, 'quota-error', 'Could not check your daily limit');
   }
-  if (data !== true) {
+  if (data === 'global') {
+    throw new HttpError(429, 'quota-global', 'The AI has reached its limit for today for everyone. Try again tomorrow.');
+  }
+  if (data !== 'ok') {
     throw new HttpError(429, 'quota', `Daily limit reached (${DAILY_LIMITS[kind]} per day). Try again tomorrow.`);
   }
 }

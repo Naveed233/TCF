@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
 import { StoreProvider, useStore } from '@/lib/store';
-import { colors } from '@/lib/theme';
+import { colors, font, weight } from '@/lib/theme';
 
 function Navigator() {
   const { ready } = useStore();
@@ -17,8 +17,10 @@ function Navigator() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.card },
+        headerStyle: { backgroundColor: colors.bg },
+        headerShadowVisible: false,
         headerTintColor: colors.text,
+        headerTitleStyle: { fontSize: font.body, fontWeight: weight.semibold },
         contentStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: 'minimal',
       }}

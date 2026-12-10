@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { ChevronRight, ExternalLink, RotateCcw } from 'lucide-react-native';
 import { Linking } from 'react-native';
 
 import { checkPrograms, SKILL_INFO, speakingPrompt, writingSet } from '@core/index';
@@ -40,7 +41,7 @@ export default function Progress() {
               label={p.met ? 'On track' : `Need: ${p.gaps.map((g) => `${g.skill} ${g.need}`).join(', ')}`}
               tone={p.met ? 'success' : 'muted'}
             />
-            <Button label="Rules" variant="ghost" onPress={() => Linking.openURL(p.url)} />
+            <Button label="Rules" icon={ExternalLink} variant="ghost" onPress={() => Linking.openURL(p.url)} />
           </Row>
         ))}
         <Small>Program rules change. The official IRCC pages are the only reference.</Small>
@@ -51,7 +52,7 @@ export default function Progress() {
         <Body>
           {state.reviewCards.length} cards · {due} due now
         </Body>
-        <Button label="Review now" variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
+        <Button label="Review now" icon={RotateCcw} variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
       </Card>
 
       <Card>
@@ -59,10 +60,10 @@ export default function Progress() {
         {state.writing.length === 0 ? <Small>No graded writing yet.</Small> : null}
         {state.writing.slice(0, 10).map((w) => (
           <Row key={w.id} style={{ justifyContent: 'space-between' }}>
-            <Small>
+            <Small style={{ flex: 1 }}>
               {writingSet(w.setId)?.theme ?? w.setId} · Task {w.task} · {new Date(w.createdAt).toLocaleDateString()}
             </Small>
-            <Button label="Open" variant="ghost" onPress={() => router.push({ pathname: '/writing/feedback/[id]', params: { id: w.id } })} />
+            <Button label="Open" icon={ChevronRight} variant="ghost" onPress={() => router.push({ pathname: '/writing/feedback/[id]', params: { id: w.id } })} />
           </Row>
         ))}
       </Card>
@@ -72,10 +73,10 @@ export default function Progress() {
         {state.speaking.length === 0 ? <Small>No speaking sessions yet.</Small> : null}
         {state.speaking.slice(0, 10).map((s) => (
           <Row key={s.id} style={{ justifyContent: 'space-between' }}>
-            <Small>
+            <Small style={{ flex: 1 }}>
               Task {s.task} · {speakingPrompt(s.promptId)?.prompt_en.slice(0, 36) ?? s.promptId} · {new Date(s.startedAt).toLocaleDateString()}
             </Small>
-            <Button label="Open" variant="ghost" onPress={() => router.push({ pathname: '/speaking/review/[id]', params: { id: s.id } })} />
+            <Button label="Open" icon={ChevronRight} variant="ghost" onPress={() => router.push({ pathname: '/speaking/review/[id]', params: { id: s.id } })} />
           </Row>
         ))}
       </Card>

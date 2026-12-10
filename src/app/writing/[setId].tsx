@@ -1,16 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Eraser, Languages, Library, Pause, Play, Sparkles, Timer } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { countWords, formatSeconds, TASK_SPECS, writingSet, type Feedback, type Phrase } from '@core/index';
 
 import { AccentBar, PhraseList, PhraseSheet, WordCounter } from '@/components/writing';
-import { Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
+import { Body, Button, Card, CheckItem, Chip, ErrorText, H2, Label, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { callFunction, syncInsert } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import { draftKey, type WritingSubmission } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, radius, space, WIDE_BREAKPOINT } from '@/lib/theme';
+import { colors, font, lineHeight, radius, space, weight, WIDE_BREAKPOINT } from '@/lib/theme';
 import { useCountdown } from '@/lib/useTimer';
 
 const CHECKS = [
@@ -122,22 +123,31 @@ export default function WritingEditor() {
 
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Small>
+          <Label>
             {spec.label} · suggested {spec.suggestedMinutes[0]}–{spec.suggestedMinutes[1]} min
-          </Small>
-          <Chip label={showEnglish ? 'Hide English' : 'Show English'} selected={showEnglish} onPress={() => setShowEnglish((v) => !v)} />
+          </Label>
+          <Chip
+            label={showEnglish ? 'Hide English' : 'Show English'}
+            icon={Languages}
+            selected={showEnglish}
+            onPress={() => setShowEnglish((v) => !v)}
+          />
         </Row>
         {t.task === 3 ? (
           <View style={{ gap: space.sm }}>
             <H2>{t.title_fr}</H2>
-            <Body>
-              <Body style={{ fontWeight: '700' }}>Document 1 · </Body>
-              {t.doc1_fr}
-            </Body>
-            <Body>
-              <Body style={{ fontWeight: '700' }}>Document 2 · </Body>
-              {t.doc2_fr}
-            </Body>
+            <View style={styles.doc}>
+              <Body>
+                <Body style={{ fontWeight: '700' }}>Document 1 · </Body>
+                {t.doc1_fr}
+              </Body>
+            </View>
+            <View style={styles.doc}>
+              <Body>
+                <Body style={{ fontWeight: '700' }}>Document 2 · </Body>
+                {t.doc2_fr}
+              </Body>
+            </View>
           </View>
         ) : null}
         <Body style={{ fontWeight: '600' }}>{t.prompt_fr}</Body>
@@ -151,6 +161,7 @@ export default function WritingEditor() {
           onSelectionChange={(e) => setSelection({ ...e.nativeEvent.selection, forText: text })}
           multiline
           placeholder="Écrivez votre texte ici…"
+          placeholderTextColor={colors.subtle}
           style={styles.input}
           autoCorrect={false}
           spellCheck={false}
@@ -158,29 +169,37 @@ export default function WritingEditor() {
           textAlignVertical="top"
           accessibilityLabel={`Your answer for task ${task}`}
         />
-        <AccentBar onKey={insert} />
-        <WordCounter count={words} range={spec.words} />
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Small>{savedAt ? `Saved on this device · ${new Date(savedAt).toLocaleTimeString()}` : 'Autosaves as you type'}</Small>
-          <Row>
-            {!wide ? <Button label="Phrases" variant="secondary" onPress={() => setPhrasesOpen(true)} /> : null}
-            <Button label="Clear" variant="ghost" onPress={() => setText('')} disabled={!text} />
+        <View style={styles.toolbar}>
+          <AccentBar onKey={insert} />
+        </View>
+        <View style={styles.editorFooter}>
+          <WordCounter count={words} range={spec.words} />
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Small style={{ flexShrink: 1 }}>
+              {savedAt ? `Saved on this device · ${new Date(savedAt).toLocaleTimeString()}` : 'Autosaves as you type'}
+            </Small>
+            <Row>
+              {!wide ? <Button label="Phrases" icon={Library} variant="secondary" onPress={() => setPhrasesOpen(true)} /> : null}
+              <Button label="Clear" icon={Eraser} variant="ghost" onPress={() => setText('')} disabled={!text} />
+            </Row>
           </Row>
-        </Row>
+        </View>
       </View>
 
       <Card>
         <H2>Before you submit</H2>
-        {CHECKS.map((c) => (
-          <Chip
-            key={c}
-            label={`${checked.includes(c) ? '✓' : '○'} ${c}`}
-            selected={checked.includes(c)}
-            onPress={() => setChecked((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
-          />
-        ))}
+        <View>
+          {CHECKS.map((c) => (
+            <CheckItem
+              key={c}
+              label={c}
+              checked={checked.includes(c)}
+              onToggle={() => setChecked((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
+            />
+          ))}
+        </View>
         {error ? <ErrorText>{error}</ErrorText> : null}
-        <Button label="Get AI feedback" onPress={getFeedback} loading={busy} disabled={words < 5} />
+        <Button label="Get AI feedback" icon={Sparkles} onPress={getFeedback} loading={busy} disabled={words < 5} />
         {words < 5 ? <Small>Write a few sentences first.</Small> : null}
         <Notice>{UNREVIEWED_NOTE}</Notice>
       </Card>
@@ -188,16 +207,22 @@ export default function WritingEditor() {
   );
 
   return (
-    <Screen>
+    <Screen maxWidth={1180}>
       <Stack.Screen
         options={{
           title: set.theme,
           headerRight: () => (
-            <Row style={{ paddingRight: space.md }}>
-              <Body style={{ fontVariant: ['tabular-nums'], color: timer.remaining < 300 ? colors.danger : colors.text }}>
-                ⏱ {formatSeconds(timer.remaining)}
-              </Body>
-              <Button label={timer.running ? 'Pause' : 'Start'} variant="ghost" onPress={timer.running ? timer.pause : timer.start} />
+            <Row style={{ paddingRight: space.sm, flexWrap: 'nowrap' }}>
+              <View style={styles.timer} accessibilityLabel={`Time left ${formatSeconds(timer.remaining)}`}>
+                <Timer size={16} color={timer.remaining < 300 ? colors.danger : colors.muted} strokeWidth={2.25} />
+                <Text style={[styles.timerText, timer.remaining < 300 && { color: colors.danger }]}>{formatSeconds(timer.remaining)}</Text>
+              </View>
+              <Button
+                label={timer.running ? 'Pause' : 'Start'}
+                icon={timer.running ? Pause : Play}
+                variant="ghost"
+                onPress={timer.running ? timer.pause : timer.start}
+              />
             </Row>
           ),
         }}
@@ -232,14 +257,36 @@ export default function WritingEditor() {
 
 const styles = StyleSheet.create({
   wide: { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' },
-  sidePanel: { flex: 1, height: 640 },
+  sidePanel: { flex: 1, height: 680 },
+  doc: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md },
   editorBox: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: space.md,
-    gap: space.sm,
+    overflow: 'hidden',
   },
-  input: { minHeight: 220, fontSize: font.large, lineHeight: 26, color: colors.text, padding: space.sm },
+  input: {
+    minHeight: 260,
+    fontSize: font.large,
+    lineHeight: lineHeight.large + 3,
+    color: colors.text,
+    paddingHorizontal: space.lg,
+    paddingTop: space.lg,
+    paddingBottom: space.md,
+    outlineColor: colors.primary,
+    outlineOffset: -2,
+  },
+  toolbar: { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg, paddingHorizontal: space.sm },
+  editorFooter: { borderTopWidth: 1, borderTopColor: colors.border, padding: space.md, gap: space.sm },
+  timer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs + 2,
+  },
+  timerText: { fontSize: font.body, fontWeight: weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
 });

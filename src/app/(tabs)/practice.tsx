@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { ArrowRight, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { CE_ITEMS, CO_ITEMS, itemsFor, PRACTICE_LEVELS } from '@core/index';
@@ -46,6 +47,7 @@ export default function PracticeHome() {
             <Small>{items.length} questions</Small>
             <Button
               label="Practise"
+              icon={ArrowRight}
               variant="secondary"
               onPress={() => router.push({ pathname: '/practice/[section]', params: { section, level: level.id } })}
             />
@@ -55,7 +57,7 @@ export default function PracticeHome() {
       <Card>
         <H2>Mistakes to review</H2>
         <Body>{due ? `${due} cards are due today.` : 'Nothing due right now.'}</Body>
-        <Button label="Open review" variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
+        <Button label="Open review" icon={RotateCcw} variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
       </Card>
       <Notice>
         {total} questions in this early version. Full 39-question mock tests come later. {UNREVIEWED_NOTE}

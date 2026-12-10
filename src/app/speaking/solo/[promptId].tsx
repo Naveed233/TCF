@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { ArrowRight, Languages, Library, Pause, Play, RotateCcw, Sparkles, Timer } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { countWords, formatSeconds, speakingPrompt, speakingTiming } from '@core/index';
 
@@ -10,7 +11,7 @@ import { Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Segmented
 import { uuid } from '@/lib/ids';
 import type { SpeakingSession } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, radius, space } from '@/lib/theme';
+import { colors, font, lineHeight, radius, space, weight } from '@/lib/theme';
 import { useCountdown } from '@/lib/useTimer';
 
 type Step = 'prepare' | 'read' | 'memory' | 'feedback';
@@ -97,7 +98,7 @@ export default function SoloPractice() {
           <Small>
             {timing.prepSeconds ? `${timing.prepSeconds / 60} min prep + ` : ''}about {formatSeconds(timing.talkSeconds)} talking
           </Small>
-          <Chip label={showEnglish ? 'Hide English' : 'Show English'} selected={showEnglish} onPress={() => setShowEnglish((v) => !v)} />
+          <Chip label={showEnglish ? 'Hide English' : 'Show English'} icon={Languages} selected={showEnglish} onPress={() => setShowEnglish((v) => !v)} />
         </Row>
         <Body style={{ fontWeight: '600' }}>{prompt.prompt_fr}</Body>
         {showEnglish ? <Small>{prompt.prompt_en}</Small> : null}
@@ -112,28 +113,45 @@ export default function SoloPractice() {
             onChangeText={setScript}
             multiline
             placeholder="Écrivez vos idées ou votre texte…"
+            placeholderTextColor={colors.subtle}
             style={styles.input}
             textAlignVertical="top"
             accessibilityLabel="Your script"
           />
           <Small>{countWords(script)} words</Small>
           <Row>
-            <Button label="Phrases" variant="secondary" onPress={() => setPhrasesOpen(true)} />
+            <Button label="Phrases" icon={Library} variant="secondary" onPress={() => setPhrasesOpen(true)} />
             {help.length ? <Button label={showIdeas ? 'Hide ideas' : 'Show ideas'} variant="ghost" onPress={() => setShowIdeas((v) => !v)} /> : null}
           </Row>
-          {showIdeas ? help.map((h) => <Body key={h}>• {h}</Body>) : null}
-          <Button label="Next: read it aloud" onPress={() => setStep('read')} disabled={countWords(script) < 5} />
+          {showIdeas ? (
+            <View style={styles.ideas}>
+              {help.map((h) => (
+                <Body key={h}>{h}</Body>
+              ))}
+            </View>
+          ) : null}
+          <Button label="Next: read it aloud" icon={ArrowRight} onPress={() => setStep('read')} disabled={countWords(script) < 5} />
         </Card>
       ) : null}
 
       {step === 'read' || step === 'memory' ? (
         <Card>
           <H2>{step === 'read' ? 'Read your script aloud' : 'Now say it from memory'}</H2>
-          <Body style={styles.script}>{step === 'read' ? script || '(no script yet)' : cues(script)}</Body>
+          <View style={styles.scriptBox}>
+            <Body style={styles.script}>{step === 'read' ? script || '(no script yet)' : cues(script)}</Body>
+          </View>
           <Row>
-            <Body style={{ fontVariant: ['tabular-nums'] }}>⏱ {formatSeconds(timer.remaining)}</Body>
-            <Button label={timer.running ? 'Pause' : 'Start timer'} variant="ghost" onPress={timer.running ? timer.pause : timer.start} />
-            <Button label="Reset" variant="ghost" onPress={() => timer.reset()} />
+            <View style={styles.timer}>
+              <Timer size={16} color={colors.muted} strokeWidth={2.25} />
+              <Text style={styles.timerText}>{formatSeconds(timer.remaining)}</Text>
+            </View>
+            <Button
+              label={timer.running ? 'Pause' : 'Start timer'}
+              icon={timer.running ? Pause : Play}
+              variant="ghost"
+              onPress={timer.running ? timer.pause : timer.start}
+            />
+            <Button label="Reset" icon={RotateCcw} variant="ghost" onPress={() => timer.reset()} />
           </Row>
           <Recorder onRecorded={addRecording} />
           {recordings
@@ -141,7 +159,7 @@ export default function SoloPractice() {
             .map((r, i) => (
               <RecordingPlayer key={r.uri} uri={r.uri} label={`Recording ${i + 1}`} />
             ))}
-          <Button label={step === 'read' ? 'Next: from memory' : 'Next: feedback'} onPress={() => setStep(step === 'read' ? 'memory' : 'feedback')} />
+          <Button label={step === 'read' ? 'Next: from memory' : 'Next: feedback'} icon={ArrowRight} onPress={() => setStep(step === 'read' ? 'memory' : 'feedback')} />
         </Card>
       ) : null}
 
@@ -157,11 +175,12 @@ export default function SoloPractice() {
             value={said ?? script}
             onChangeText={setSaid}
             multiline
+            placeholderTextColor={colors.subtle}
             style={styles.input}
             textAlignVertical="top"
             accessibilityLabel="What you said"
           />
-          <Button label="Continue to AI feedback" onPress={toReview} disabled={countWords(said ?? script) < 10} />
+          <Button label="Continue to AI feedback" icon={Sparkles} onPress={toReview} disabled={countWords(said ?? script) < 10} />
         </Card>
       ) : null}
 
@@ -182,12 +201,26 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 160,
     backgroundColor: colors.card,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderWidth: 1,
     borderRadius: radius.md,
     padding: space.md,
     fontSize: font.large,
-    lineHeight: 24,
+    lineHeight: lineHeight.large - 1,
+    color: colors.text,
+    outlineColor: colors.primary,
   },
-  script: { fontSize: font.large, lineHeight: 28 },
+  ideas: { gap: space.xs, backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md },
+  scriptBox: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.lg },
+  script: { fontSize: font.large, lineHeight: lineHeight.large + 3 },
+  timer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs + 2,
+  },
+  timerText: { fontSize: font.body, fontWeight: weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
 });

@@ -71,7 +71,7 @@ test('task 2 role-play: needs the AI server (offline) or shows preparation (live
 });
 
 test('surprise me picks a topic', async ({ page }) => {
-  await button(page, '🎲 Surprise me').click();
+  await button(page, 'Surprise me').click();
   await expect(visibleText(page, /Présentez-vous|Parlez de/)).toBeVisible();
 });
 
@@ -91,10 +91,10 @@ test('solo practice: script, read aloud with a recording, memory cues, then revi
   await button(page, 'Next: read it aloud').click();
   await expect(visibleText(page, script)).toBeVisible();
 
-  await button(page, '● Record').click();
-  await expect(button(page, /■ Stop/)).toBeVisible({ timeout: 15_000 });
+  await button(page, /^Record$/).click();
+  await expect(button(page, /^Stop \(/)).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);
-  await button(page, /■ Stop/).click();
+  await button(page, /^Stop \(/).click();
   await expect(button(page, /Recording 1/)).toBeVisible({ timeout: 15_000 });
 
   await button(page, 'Next: from memory').click();

@@ -1,10 +1,11 @@
+import { Eye, EyeOff, ListPlus, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { bandInfo, RUBRIC, summarizeFeedback, type Feedback, type SpeakingFeedback } from '@core/index';
 
 import { Badge, Body, Button, Card, ESTIMATE_NOTE, H2, Notice, Row, Small } from '@/components/ui';
-import { colors, space } from '@/lib/theme';
+import { colors, font, lineHeight, space } from '@/lib/theme';
 
 const MOMENT_LABEL: Record<SpeakingFeedback['moments'][number]['kind'], string> = {
   froze: 'Froze',
@@ -54,8 +55,8 @@ export function FeedbackView({
         <H2>Try to fix it yourself first</H2>
         <Body>{feedback.selfCorrectHint}</Body>
         <Row>
-          {onTryAgain ? <Button label="Try again" onPress={onTryAgain} /> : null}
-          {!revealed ? <Button label="Show corrections" variant="secondary" onPress={() => setRevealed(true)} /> : null}
+          {onTryAgain ? <Button label="Try again" icon={RotateCcw} onPress={onTryAgain} /> : null}
+          {!revealed ? <Button label="Show corrections" icon={Eye} variant="secondary" onPress={() => setRevealed(true)} /> : null}
         </Row>
       </Card>
 
@@ -73,7 +74,7 @@ export function FeedbackView({
             </View>
           ))}
           {onAddToReview && feedback.errors.length > 0 ? (
-            <Button label="Add these to my review deck" variant="secondary" onPress={onAddToReview} />
+            <Button label="Add these to my review deck" icon={ListPlus} variant="secondary" onPress={onAddToReview} />
           ) : null}
         </Card>
       ) : null}
@@ -129,7 +130,7 @@ export function FeedbackView({
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>Improved version (one level up)</H2>
-          <Button label={showModel ? 'Hide' : 'Show'} variant="ghost" onPress={() => setShowModel((v) => !v)} />
+          <Button label={showModel ? 'Hide' : 'Show'} icon={showModel ? EyeOff : Eye} variant="ghost" onPress={() => setShowModel((v) => !v)} />
         </Row>
         {showModel ? <Body>{feedback.improvedAnswer}</Body> : <Small>Try your own redo before reading it.</Small>}
       </Card>
@@ -139,7 +140,7 @@ export function FeedbackView({
 
 const styles = StyleSheet.create({
   error: { gap: 2, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
-  wrong: { color: colors.danger, textDecorationLine: 'line-through', fontSize: 15 },
-  right: { color: colors.success, fontSize: 15, fontWeight: '600' },
+  wrong: { color: colors.danger, textDecorationLine: 'line-through', fontSize: font.body, lineHeight: lineHeight.body },
+  right: { color: colors.success, fontSize: font.body, lineHeight: lineHeight.body, fontWeight: '600' },
   criterion: { gap: 4, paddingVertical: space.xs },
 });

@@ -1,5 +1,11 @@
 # CLAUDE.md: TCF Canada prep app
 
+## V2 branch (claude/app-v2): read first
+This branch is V2, a private family app that is never released: Japanese (owner), Spanish (owner's
+wife), Quranic/Classical Arabic (owner's parents), English interface. Plan: docs/PLAN-V2.md.
+Never deploy this branch to V1's Vercel project or Supabase project (V1 is live). Quran text and
+recitation come only from authoritative human sources, never from AI (see the plan).
+
 ## What this is
 Expo (React Native + TypeScript) app for Android and web. It teaches French up to a learner's
 target NCLC level and prepares them for TCF Canada.

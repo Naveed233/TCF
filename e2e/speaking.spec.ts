@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { button, longFrench, onboard, openTab, radio, startExaminer, visibleText } from './helpers';
+import { button, examinerLines as examinerLinesNow, isOfflineExaminer, longFrench, onboard, openTab, radio, startExaminer, visibleText, waitForExaminer } from './helpers';
 
 const answerBox = (page: Page) => page.getByPlaceholder('Répondez en français…').locator('visible=true').first();
 
@@ -16,46 +16,53 @@ test.beforeEach(async ({ page }) => {
 
 test('task 1 with the examiner: opening, develop request, follow-up, review with metrics', async ({ page }) => {
   await startExaminer(page);
-  await expect(visibleText(page, /Présentez-vous/)).toBeVisible({ timeout: 60_000 });
+  const opening = await waitForExaminer(page, 1);
+  expect(opening.length).toBeGreaterThan(10);
+  if (await isOfflineExaminer(page)) expect(opening).toMatch(/Présentez-vous/);
 
   await say(page, 'Je suis infirmière.');
-  // Offline examiner: fixed "develop" line. Live: AI line or a clear error.
-  await expect(
-    visibleText(page, 'Pouvez-vous développer un peu, avec un exemple concret ?').or(page.locator('[role=alert]:visible')),
-  ).toBeVisible({ timeout: 60_000 });
+  const followUp = await waitForExaminer(page, 2);
+  // Offline: the fixed "develop" line. Live: an AI question in French that asks for more.
+  if (await isOfflineExaminer(page)) expect(followUp).toBe('Pouvez-vous développer un peu, avec un exemple concret ?');
+  else expect(followUp).toMatch(/\?/);
+  await expect(page.locator('[role=alert]:visible')).toHaveCount(0);
 
   await button(page, 'End now').click();
   await expect(visibleText(page, 'What we measured')).toBeVisible();
   await expect(visibleText(page, '1 answer')).toBeVisible();
   await expect(visibleText(page, '1 short answer')).toBeVisible();
-  await expect(visibleText(page, /Vous : Je suis infirmière\./)).toBeVisible();
+  await expect(visibleText(page, /Je suis infirmière\./)).toBeVisible();
 });
 
 test('curious examiner interrupts a very long (memorised) answer in task 1', async ({ page }) => {
   await radio(page, 'The Curious Examiner').click();
   await startExaminer(page);
-  await expect(visibleText(page, /Présentez-vous/)).toBeVisible({ timeout: 60_000 });
+  await waitForExaminer(page, 1);
   await say(page, longFrench(110));
-  await expect(visibleText(page, /Je me permets de vous interrompre/).or(page.locator('[role=alert]:visible'))).toBeVisible({ timeout: 60_000 });
+  const reply = await waitForExaminer(page, 2);
+  expect(reply).toMatch(/interromp/i);
 });
 
-test('task 3: the examiner pushes back with the first objection', async ({ page }) => {
+test('task 3: the examiner pushes back with the planned objection', async ({ page }) => {
   await page.getByRole('tab', { name: 'Task 3' }).locator('visible=true').first().click();
   await button(page, /remote work/).click();
   await startExaminer(page);
-  await expect(visibleText(page, /télétravail/)).toBeVisible({ timeout: 60_000 });
+  const opening = await waitForExaminer(page, 1);
+  expect(opening).toMatch(/télétravail/i);
   await say(page, longFrench(30));
-  await expect(
-    visibleText(page, 'Mais ne pensez-vous pas que le télétravail isole les employés ?').or(page.locator('[role=alert]:visible')),
-  ).toBeVisible({ timeout: 60_000 });
+  const objection = await waitForExaminer(page, 2);
+  // First follow-up of the prompt: "Mais ne pensez-vous pas que le télétravail isole les employés ?" (reworded live).
+  if (await isOfflineExaminer(page)) expect(objection).toBe('Mais ne pensez-vous pas que le télétravail isole les employés ?');
+  else expect(objection).toMatch(/isol/i);
 });
 
 test('hide examiner text for listening practice', async ({ page }) => {
   await startExaminer(page);
-  await expect(visibleText(page, /Présentez-vous/)).toBeVisible({ timeout: 60_000 });
+  const opening = await waitForExaminer(page, 1);
   await button(page, 'Hide examiner text').click();
   await expect(visibleText(page, '• • •')).toBeVisible();
-  await expect(visibleText(page, /Présentez-vous/)).toBeHidden();
+  expect(await examinerLinesNow(page)).toEqual(['• • •']);
+  expect(opening).not.toBe('• • •');
 });
 
 test('task 2 role-play: needs the AI server (offline) or shows preparation (live)', async ({ page }) => {
@@ -77,7 +84,7 @@ test('surprise me picks a topic', async ({ page }) => {
 
 test('redo starts a fresh session with the same examiner', async ({ page }) => {
   await startExaminer(page);
-  await expect(visibleText(page, /Présentez-vous/)).toBeVisible({ timeout: 60_000 });
+  await waitForExaminer(page, 1);
   await button(page, 'End now').click();
   await button(page, 'Redo with the same examiner').click();
   await expect(visibleText(page, /Answer in full sentences/)).toBeVisible();
@@ -105,9 +112,9 @@ test('solo practice: script, read aloud with a recording, memory cues, then revi
   await expect(visibleText(page, /Je suis infirmière à Lisbonne/)).toBeVisible();
 });
 
-test('speaking review reports AI status cleanly (offline: needs server)', async ({ page }) => {
+test('speaking review: AI feedback (live) or a clear "needs server" message (offline)', async ({ page }) => {
   await startExaminer(page);
-  await expect(visibleText(page, /Présentez-vous/)).toBeVisible({ timeout: 60_000 });
+  await waitForExaminer(page, 1);
   await say(page, longFrench(25));
   await button(page, 'End now').click();
   await button(page, 'Get AI feedback').click();

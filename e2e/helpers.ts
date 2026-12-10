@@ -49,3 +49,23 @@ export async function startExaminer(page: Page) {
   await expect(visibleText(page, /Answer in full sentences/)).toBeVisible();
   await button(page, 'Start the conversation').click();
 }
+
+/** Visible examiner lines in the conversation, oldest first (AI-written live, fixed offline). */
+export async function examinerLines(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('div')]
+      .filter((el) => el.childElementCount === 0 && el.textContent === 'Examinateur' && (el as HTMLElement).offsetParent !== null)
+      .map((label) => label.parentElement?.parentElement?.lastElementChild?.textContent ?? ''),
+  );
+}
+
+/** Waits until the examiner has spoken `count` times and returns the latest line. */
+export async function waitForExaminer(page: Page, count: number): Promise<string> {
+  await expect.poll(async () => (await examinerLines(page)).length, { timeout: 90_000 }).toBeGreaterThanOrEqual(count);
+  const lines = await examinerLines(page);
+  return lines[lines.length - 1]!;
+}
+
+export async function isOfflineExaminer(page: Page): Promise<boolean> {
+  return visibleText(page, 'Offline examiner').isVisible();
+}

@@ -43,3 +43,6 @@ yarn-error.*
 # Playwright
 /test-results/
 /playwright-report/
+
+# Claude progress dashboard (local only)
+/.dashboard/

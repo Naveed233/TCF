@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { ArrowRight } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { checkPrograms } from '@core/index';
@@ -35,6 +36,7 @@ export default function Onboarding() {
       </Card>
       <Button
         label="Start"
+        icon={ArrowRight}
         onPress={() => {
           dispatch({ type: 'finishOnboarding', target });
           router.replace('/');

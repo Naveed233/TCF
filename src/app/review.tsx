@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 
 import { dueCards, reviewCard, type GradeName } from '@core/index';
@@ -54,7 +55,7 @@ export default function Review() {
           ))}
         </Row>
       ) : (
-        <Button label="Show answer" onPress={() => setRevealed(true)} />
+        <Button label="Show answer" icon={Eye} onPress={() => setRevealed(true)} />
       )}
     </Screen>
   );

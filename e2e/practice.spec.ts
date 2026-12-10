@@ -51,8 +51,8 @@ test('listening: play, answer, then the transcript unlocks', async ({ page }) =>
   await page.getByRole('tab', { name: 'Listening (CO)' }).locator('visible=true').first().click();
   await page.locator('[role=button]:visible', { hasText: /^Practise$/ }).first().click();
   const item = items('co').filter((i) => i.targetNclc === 3)[0]!;
-  await button(page, '▶ Listen').click();
-  await expect(button(page, '▶ Listen again')).toBeVisible();
+  await button(page, /^Listen$/).click();
+  await expect(button(page, /^Listen again$/)).toBeVisible();
   await expect(button(page, 'Show transcript')).toBeHidden();
   await radio(page, item.options[item.answerIndex]!).click();
   await expect(visibleText(page, 'Correct!')).toBeVisible();

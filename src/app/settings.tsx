@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { ExternalLink, Trash2 } from 'lucide-react-native';
 import { Linking } from 'react-native';
 
 import { Badge, Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Small } from '@/components/ui';
@@ -87,18 +88,18 @@ export default function Settings() {
         {error ? <ErrorText>{error}</ErrorText> : null}
         {confirming ? (
           <Row>
-            <Button label="Yes, delete everything" variant="danger" onPress={deleteEverything} loading={busy} />
+            <Button label="Yes, delete everything" icon={Trash2} variant="danger" onPress={deleteEverything} loading={busy} />
             <Button label="Cancel" variant="ghost" onPress={() => setConfirming(false)} />
           </Row>
         ) : (
-          <Button label="Delete my data" variant="danger" onPress={() => setConfirming(true)} />
+          <Button label="Delete my data" icon={Trash2} variant="danger" onPress={() => setConfirming(true)} />
         )}
       </Card>
 
       <Card>
         <H2>Free resources (official and public)</H2>
         {RESOURCES.map((r) => (
-          <Button key={r.url} label={r.name} variant="ghost" onPress={() => Linking.openURL(r.url)} />
+          <Button key={r.url} label={r.name} icon={ExternalLink} variant="ghost" style={{ justifyContent: 'flex-start' }} onPress={() => Linking.openURL(r.url)} />
         ))}
       </Card>
 

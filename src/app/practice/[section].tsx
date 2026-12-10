@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Languages, Play, Turtle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,7 +10,7 @@ import { syncInsert } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import { speakFrench, stopSpeaking } from '@/lib/speech';
 import { useStore } from '@/lib/store';
-import { colors, font, radius, space } from '@/lib/theme';
+import { colors, font, lineHeight, radius, space, TOUCH, weight } from '@/lib/theme';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -120,7 +121,8 @@ export default function PracticeSet() {
           <View style={{ gap: space.sm }}>
             <Row>
               <Button
-                label={plays === 0 ? '▶ Listen' : '▶ Listen again'}
+                label={plays === 0 ? 'Listen' : 'Listen again'}
+                icon={Play}
                 onPress={() => {
                   setPlays((p) => p + 1);
                   speakFrench(item.script ?? '');
@@ -128,6 +130,7 @@ export default function PracticeSet() {
               />
               <Button
                 label="Slower"
+                icon={Turtle}
                 variant="ghost"
                 onPress={() => {
                   setPlays((p) => p + 1);
@@ -143,9 +146,17 @@ export default function PracticeSet() {
           </View>
         )}
         {item.glossary.length ? (
-          <Chip label={showGloss ? 'Hide words to know' : 'Words to know'} selected={showGloss} onPress={() => setShowGloss((v) => !v)} />
+          <Chip label={showGloss ? 'Hide words to know' : 'Words to know'} icon={Languages} selected={showGloss} onPress={() => setShowGloss((v) => !v)} />
         ) : null}
-        {showGloss ? item.glossary.map((g) => <Small key={g.term}>• {g.term}: {g.meaning}</Small>) : null}
+        {showGloss ? (
+          <View style={styles.gloss}>
+            {item.glossary.map((g) => (
+              <Small key={g.term}>
+                <Small style={{ color: colors.text, fontWeight: '600' }}>{g.term}</Small>: {g.meaning}
+              </Small>
+            ))}
+          </View>
+        ) : null}
       </Card>
 
       <Card>
@@ -160,13 +171,22 @@ export default function PracticeSet() {
               disabled={answered}
               accessibilityRole="radio"
               accessibilityState={{ checked: isChosen, disabled: answered }}
-              style={[
+              style={({ pressed }) => [
                 styles.option,
+                pressed && !answered && { backgroundColor: colors.surfaceAlt },
                 answered && isRight && { backgroundColor: colors.successSoft, borderColor: colors.success },
                 answered && isChosen && !isRight && { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
               ]}
             >
-              <Text style={styles.letter}>{LETTERS[i]}</Text>
+              <View
+                style={[
+                  styles.letterBox,
+                  answered && isRight && { backgroundColor: colors.success, borderColor: colors.success },
+                  answered && isChosen && !isRight && { backgroundColor: colors.danger, borderColor: colors.danger },
+                ]}
+              >
+                <Text style={[styles.letter, answered && (isRight || isChosen) && { color: colors.primaryText }]}>{LETTERS[i]}</Text>
+              </View>
               <Text style={styles.optionText}>{opt}</Text>
             </Pressable>
           );
@@ -211,8 +231,8 @@ export default function PracticeSet() {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   cell: {
-    width: 40,
-    height: 40,
+    width: TOUCH,
+    height: TOUCH,
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.border,
@@ -221,7 +241,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cellText: { color: colors.text, fontWeight: '600' },
-  passage: { fontSize: font.large, lineHeight: 26, color: colors.text },
+  passage: { fontSize: font.large, lineHeight: lineHeight.large + 1, color: colors.text },
+  gloss: { gap: space.xs, backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md },
   option: {
     flexDirection: 'row',
     gap: space.md,
@@ -230,8 +251,19 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.md,
     padding: space.md,
+    minHeight: TOUCH + 8,
     backgroundColor: colors.card,
   },
-  letter: { fontWeight: '700', color: colors.primary, width: 18 },
-  optionText: { flex: 1, fontSize: font.body, color: colors.text },
+  letterBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  letter: { fontWeight: weight.bold, color: colors.primary, fontSize: font.small },
+  optionText: { flex: 1, fontSize: font.body, lineHeight: lineHeight.body, color: colors.text },
 });

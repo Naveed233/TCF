@@ -1,12 +1,13 @@
 import { Redirect, router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { ArrowRight, BookOpen, Headphones, MessagesSquare, PenLine, type LucideIcon } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { minScoreFor, overallNclc, SKILL_INFO, type Skill } from '@core/index';
 
 import { Badge, Body, Button, Card, H2, Notice, Row, Screen, Small, Title } from '@/components/ui';
 import { estimates, nextAction } from '@/lib/estimates';
 import { useStore } from '@/lib/store';
-import { space } from '@/lib/theme';
+import { colors, font, lineHeight, radius, space, weight } from '@/lib/theme';
 
 const SKILL_ROUTE: Record<Skill, '/speaking' | '/writing' | '/practice'> = {
   EO: '/speaking',
@@ -14,6 +15,8 @@ const SKILL_ROUTE: Record<Skill, '/speaking' | '/writing' | '/practice'> = {
   CE: '/practice',
   CO: '/practice',
 };
+
+const SKILL_ICON: Record<Skill, LucideIcon> = { EO: MessagesSquare, EE: PenLine, CE: BookOpen, CO: Headphones };
 
 const SOURCE_LABEL = {
   mock: 'from a mock test',
@@ -39,12 +42,13 @@ export default function Home() {
 
   return (
     <Screen>
-      <Title>Bonjour 👋</Title>
-      <Card tone="primary">
-        <H2>Goal: NCLC {state.targetNclc} in all four skills</H2>
-        <Body>
-          Overall estimate: {overall === null ? 'not enough data yet' : `NCLC ${overall}`}
-        </Body>
+      <Title>Bonjour</Title>
+      <Card tone="primary" style={styles.goal}>
+        <H2 style={styles.goalTitle}>Goal: NCLC {state.targetNclc} in all four skills</H2>
+        <Row style={{ alignItems: 'baseline' }}>
+          {overall !== null ? <Text style={styles.overall}>{overall}</Text> : null}
+          <Body muted>{overall === null ? 'Overall estimate: not enough data yet' : `Overall estimate: NCLC ${overall}`}</Body>
+        </Row>
         <Small>
           For NCLC {state.targetNclc} you need about {minScoreFor('EO', state.targetNclc) ?? '–'}/20 in speaking and writing, and{' '}
           {minScoreFor('CE', state.targetNclc) ?? '–'}+ in reading. Your overall level is your lowest skill.
@@ -54,26 +58,39 @@ export default function Home() {
       <Card>
         <H2>Next best step</H2>
         <Body>{actionText}</Body>
-        <Button label={`Practise ${SKILL_INFO[action.skill].en.toLowerCase()}`} onPress={() => router.push(SKILL_ROUTE[action.skill])} />
+        <Button
+          label={`Practise ${SKILL_INFO[action.skill].en.toLowerCase()}`}
+          icon={ArrowRight}
+          onPress={() => router.push(SKILL_ROUTE[action.skill])}
+        />
       </Card>
 
       <View style={styles.grid}>
         {(['EO', 'EE', 'CE', 'CO'] as const).map((skill) => {
           const e = est[skill];
           const below = e.nclc !== null && e.nclc < state.targetNclc;
+          const Icon = SKILL_ICON[skill];
           return (
-            <Card key={skill} style={styles.skillCard}>
-              <Small>{SKILL_INFO[skill].fr}</Small>
-              <H2>{SKILL_INFO[skill].en}</H2>
-              <Row>
-                <Badge
-                  label={e.nclc === null ? 'No estimate yet' : `≈ NCLC ${e.nclc}`}
-                  tone={e.nclc === null ? 'muted' : below ? 'warning' : 'success'}
-                />
-              </Row>
+            <Pressable
+              key={skill}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${SKILL_INFO[skill].en}`}
+              onPress={() => router.push(SKILL_ROUTE[skill])}
+              style={({ pressed }) => [styles.skillCard, pressed && styles.skillPressed]}
+            >
+              <View style={styles.skillIcon}>
+                <Icon size={20} color={colors.primary} strokeWidth={2} />
+              </View>
+              <View style={{ gap: space.xxs }}>
+                <H2>{SKILL_INFO[skill].en}</H2>
+                <Small>{SKILL_INFO[skill].fr}</Small>
+              </View>
+              <Badge
+                label={e.nclc === null ? 'No estimate yet' : `≈ NCLC ${e.nclc}`}
+                tone={e.nclc === null ? 'muted' : below ? 'warning' : 'success'}
+              />
               {e.source !== 'none' ? <Small>{SOURCE_LABEL[e.source]}</Small> : null}
-              <Button label="Open" variant="secondary" onPress={() => router.push(SKILL_ROUTE[skill])} />
-            </Card>
+            </Pressable>
           );
         })}
       </View>
@@ -87,6 +104,20 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  goal: { gap: space.sm },
+  goalTitle: { fontSize: font.large },
+  overall: { fontSize: font.hero + 6, lineHeight: lineHeight.hero + 4, fontWeight: weight.bold, color: colors.primary, letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  skillCard: { flexGrow: 1, flexBasis: 160 },
+  skillCard: {
+    flexGrow: 1,
+    flexBasis: 160,
+    gap: space.md,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: space.lg,
+  },
+  skillPressed: { backgroundColor: colors.surfaceAlt },
+  skillIcon: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 });

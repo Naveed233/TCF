@@ -16,6 +16,22 @@ describe('V2 listening items', () => {
     }
   });
 
+  it('each item has 4 to 10 key words, written as they appear in the recording', () => {
+    for (const item of LISTENING) {
+      const script = item.lines.map((l) => l.text).join(' ').toLowerCase();
+      expect(item.words.length).toBeGreaterThanOrEqual(4);
+      expect(item.words.length).toBeLessThanOrEqual(10);
+      expect(new Set(item.words.map((w) => w.word.toLowerCase())).size).toBe(item.words.length);
+      for (const w of item.words) {
+        if (!script.includes(w.word.toLowerCase())) throw new Error(`${item.id}: "${w.word}" is not in the recording`);
+        expect(w.meaning.trim().length).toBeGreaterThan(0);
+        // Japanese words carry a kana reading; Spanish words do not need one.
+        if (item.course === 'ja') expect(w.reading).toMatch(/^[ぁ-ゖァ-ヺー]+$/);
+        else expect(w.reading).toBeUndefined();
+      }
+    }
+  });
+
   it('every level of both courses has at least one item', () => {
     for (const course of ['ja', 'es'] as const) {
       for (const level of COURSES[course].levels) expect(listeningFor(course, level.id).length).toBeGreaterThan(0);

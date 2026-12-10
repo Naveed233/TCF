@@ -55,10 +55,13 @@ Branch `claude/app-v2`, copied from V1 (`claude/v1-final`, commit 44ce2d7). V1 s
 ## Status (2026-12-10)
 - Live (private link): https://maqbool-language.vercel.app · Vercel project `maqbool-language` · Supabase `risxokbaybmvbkehwezq`.
 - Done: learner profiles, course picker, course Home and tabs, neutral brand; Read (Japanese N3–N1 with furigana);
-  Listen (Japanese and Spain-Spanish dialogues, device voice now, natural voices after the server update);
-  Speak (AI partner screen and `partner-turn` function); Quran reader (Tanzil text, Saheeh International, Alafasy recitation,
-  word-by-word from Quran.com, fetched at runtime).
-- Waiting for the owner's server update: migration `20261210000200_partner_turn.sql`, functions `partner-turn` (new) and
-  `listening-audio` (now knows the Japanese and Spanish items).
+  Listen (Japanese and Spain-Spanish dialogues with natural voices, key words before listening, text before answering at
+  the lowest levels: Japanese N3, Spanish Starter and A1); Speak (AI partner with corrections, live); Quran reader
+  (Tanzil text, Saheeh International, Alafasy recitation, word-by-word from Quran.com, fetched at runtime).
+- Spanish Starter (owner request: A1 was too hard): a level before A1 with 8 guided lessons. Each lesson: key words →
+  phrases → a short dialogue with its text → guided replies (choose the reply, then say it; browser speech recognition
+  checks it). Speak at Starter points to the lessons; the AI partner starts at A1.
+- Server update needed for the Starter dialogues' natural voices: redeploy `listening-audio` and `partner-turn`
+  (both carry the course and listening data). Until then the device voice reads them.
 - Not verified from Claude's sandbox: Quran data loading (alquran.cloud and quran.com are not on the session's network list);
   the error path is tested.

@@ -1,11 +1,11 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 
 import { COURSES, FREE_TALK_ID, scenariosFor, type ConversationCourse } from '@core/index';
 
 import { Coco } from '@/components/coco';
-import { ChatsCircle, Eye, Microphone, PaperPlaneRight, SpeakerHigh, Stop } from '@/components/icons';
+import { ChatsCircle, Eye, GraduationCap, Microphone, PaperPlaneRight, SpeakerHigh, Stop } from '@/components/icons';
 import { Body, Button, Card, Chip, ErrorText, H2, IconButton, Label, Row, Screen, Small, Title } from '@/components/ui';
 import { backendConfigured, callFunction } from '@/lib/backend';
 import { speakText, startWebRecognition, stopSpeaking, webRecognitionAvailable } from '@/lib/speech';
@@ -22,8 +22,26 @@ export default function Speak() {
   const profile = activeProfile(state);
   if (!profile) return <Redirect href="/onboarding" />;
   if (profile.courseId !== 'ja' && profile.courseId !== 'es') return <Redirect href="/" />;
+  if (profile.courseId === 'es' && profile.levelId === 'starter') return <StarterSpeak />;
   // A different learner or level starts a fresh conversation (remount).
   return <Conversation key={`${profile.id}:${profile.levelId}`} profile={profile} courseId={profile.courseId} voiceOn={state.voiceOn} />;
+}
+
+/** Starter learners speak inside the guided lessons; free conversation starts at A1. */
+function StarterSpeak() {
+  return (
+    <Screen>
+      <Title>Speak</Title>
+      <Card>
+        <H2>Start with guided speaking</H2>
+        <Body>
+          At Starter level you practise speaking inside the lessons: you hear a question, choose your reply and say it out loud.
+          Conversations with the AI partner open at A1.
+        </Body>
+        <Button label="Open the lessons" icon={GraduationCap} onPress={() => router.push('/learn')} />
+      </Card>
+    </Screen>
+  );
 }
 
 function Conversation({ profile, courseId, voiceOn }: { profile: Profile; courseId: ConversationCourse; voiceOn: boolean }) {

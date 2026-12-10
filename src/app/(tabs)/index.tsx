@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COURSES, listeningFor, readingFor, type CourseSkill } from '@core/index';
+import { COURSES, listeningFor, readingFor, STARTER_LESSONS, type CourseSkill } from '@core/index';
 
 import { CocoSays } from '@/components/coco';
 import { CourseBadge, courseTitle, SKILL_ICON, SKILL_LABEL, SKILL_ROUTE } from '@/components/course';
@@ -83,6 +83,7 @@ export default function Home() {
 /** "3 of 6 done" for skills with practice items at this level; null for the others. */
 function progressLine(skill: CourseSkill, profile: Profile, done: Map<string, { correct: boolean }>): string | null {
   let ids: string[] = [];
+  if (skill === 'lessons') ids = STARTER_LESSONS.map((l) => l.id);
   if (skill === 'listening' && profile.courseId !== 'ar-quran') ids = listeningFor(profile.courseId, profile.levelId).map((i) => i.id);
   if (skill === 'reading' && profile.courseId === 'ja') ids = readingFor(profile.levelId).flatMap((p) => p.questions.map((q) => q.id));
   if (!ids.length) return null;

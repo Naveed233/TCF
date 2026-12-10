@@ -49,6 +49,7 @@ export const Eye = make('eye');
 export const EyeSlash = make('eye-slash');
 export const FlagCheckered = make('flag-checkered');
 export const GearSix = make('gear-six');
+export const GraduationCap = make('graduation-cap');
 export const Headphones = make('headphones');
 export const House = make('house');
 export const ListPlus = make('list-plus');

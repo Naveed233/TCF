@@ -2,13 +2,20 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { COURSES, type CourseId, type CourseSkill } from '@core/index';
 
-import { BookOpen, Books, ChatsCircle, Headphones, type IconComponent } from '@/components/icons';
+import { BookOpen, Books, ChatsCircle, GraduationCap, Headphones, type IconComponent } from '@/components/icons';
 import { courseColors, font, radius, weight } from '@/lib/theme';
 
-export const SKILL_LABEL: Record<CourseSkill, string> = { speaking: 'Speak', listening: 'Listen', reading: 'Read', quran: 'Quran' };
-export const SKILL_ICON: Record<CourseSkill, IconComponent> = { speaking: ChatsCircle, listening: Headphones, reading: BookOpen, quran: Books };
+export const SKILL_LABEL: Record<CourseSkill, string> = { lessons: 'Learn', speaking: 'Speak', listening: 'Listen', reading: 'Read', quran: 'Quran' };
+export const SKILL_ICON: Record<CourseSkill, IconComponent> = {
+  lessons: GraduationCap,
+  speaking: ChatsCircle,
+  listening: Headphones,
+  reading: BookOpen,
+  quran: Books,
+};
 /** Tab route for each skill. */
-export const SKILL_ROUTE: Record<CourseSkill, '/speak' | '/listen' | '/read' | '/quran'> = {
+export const SKILL_ROUTE: Record<CourseSkill, '/learn' | '/speak' | '/listen' | '/read' | '/quran'> = {
+  lessons: '/learn',
   speaking: '/speak',
   listening: '/listen',
   reading: '/read',

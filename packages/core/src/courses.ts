@@ -3,9 +3,17 @@
  * it trains. Deterministic data only: the AI writes words, this decides structure.
  */
 export type CourseId = 'ja' | 'es' | 'ar-quran';
-export type CourseSkill = 'speaking' | 'listening' | 'reading' | 'quran';
+export type CourseSkill = 'lessons' | 'speaking' | 'listening' | 'reading' | 'quran';
 
-export type CourseLevel = { id: string; label: string; description: string; /** Fits a level switch button. */ short?: string };
+export type CourseLevel = {
+  id: string;
+  label: string;
+  description: string;
+  /** Fits a level switch button. */
+  short?: string;
+  /** Scaffold for the lowest levels: the recording's text can be shown before answering. */
+  listenWithText?: boolean;
+};
 
 export type Course = {
   id: CourseId;
@@ -32,7 +40,7 @@ export const COURSES: Record<CourseId, Course> = {
     locale: 'ja-JP',
     direction: 'ltr',
     levels: [
-      { id: 'N3', label: 'JLPT N3', description: 'Everyday topics at near-natural speed; kanji with furigana on tap.' },
+      { id: 'N3', label: 'JLPT N3', description: 'Everyday topics at near-natural speed; kanji with furigana on tap.', listenWithText: true },
       { id: 'N2', label: 'JLPT N2', description: 'News, work and opinions at natural speed.' },
       { id: 'N1', label: 'JLPT N1', description: 'Complex, abstract and formal Japanese.' },
     ],
@@ -51,12 +59,19 @@ export const COURSES: Record<CourseId, Course> = {
     locale: 'es-ES',
     direction: 'ltr',
     levels: [
-      { id: 'A1', label: 'A1 · Beginner', description: 'Greetings, yourself, numbers, everyday phrases.' },
+      {
+        id: 'starter',
+        label: 'Starter · First steps',
+        short: 'Starter',
+        description: 'From zero: guided lessons with words, phrases, short dialogues and replies to say.',
+        listenWithText: true,
+      },
+      { id: 'A1', label: 'A1 · Beginner', description: 'Greetings, yourself, numbers, everyday phrases.', listenWithText: true },
       { id: 'A2', label: 'A2 · Elementary', description: 'Shopping, plans, past events, directions.' },
       { id: 'B1', label: 'B1 · Intermediate', description: 'Stories, opinions, travel and work situations.' },
       { id: 'B2', label: 'B2 · Upper intermediate', description: 'Debates, news and natural conversation.' },
     ],
-    skills: ['speaking', 'listening'],
+    skills: ['lessons', 'speaking', 'listening'],
     greeting: { text: '¡Hola! ¿Practicamos un poco hoy?', en: 'Hi! Shall we practise a little today?' },
     partner: {
       register: 'Castilian Spanish from Spain: tú and vosotros, Spain vocabulary (coche, móvil, ordenador).',

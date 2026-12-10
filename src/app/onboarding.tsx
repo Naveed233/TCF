@@ -69,7 +69,7 @@ export default function NewLearner() {
                 <CourseBadge courseId={id} size={44} />
                 <View style={{ flex: 1, gap: space.xxs }}>
                   <Text style={styles.optionTitle}>{c.name}</Text>
-                  <Small>{c.skills.map((s) => ({ speaking: 'speaking', listening: 'listening', reading: 'reading', quran: 'reading and meaning' })[s]).join(' · ')}</Small>
+                  <Small>{c.skills.map((s) => ({ lessons: 'guided lessons', speaking: 'speaking', listening: 'listening', reading: 'reading', quran: 'reading and meaning' })[s]).join(' · ')}</Small>
                 </View>
                 <Text style={[styles.native, c.direction === 'rtl' && { writingDirection: 'rtl' }]}>{c.nativeName}</Text>
               </Pressable>

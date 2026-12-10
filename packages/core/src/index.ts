@@ -17,3 +17,5 @@ export * from './courses.ts';
 export * from './scenarios.ts';
 export * from './listening.ts';
 export * from './reading.ts';
+export * from './lessons.ts';
+export * from './spoken.ts';

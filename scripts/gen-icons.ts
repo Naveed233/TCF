@@ -24,6 +24,7 @@ const NAMES = [
   'eye-slash',
   'flag-checkered',
   'gear-six',
+  'graduation-cap',
   'headphones',
   'house',
   'list-plus',

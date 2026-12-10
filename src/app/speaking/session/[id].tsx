@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Eye, EyeOff, Mic, Pause, Play, SendHorizontal, Square, Timer, Volume2, VolumeX } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 
 import {
   afterDirective,
@@ -15,12 +16,12 @@ import {
   type SpeakingPrompt,
 } from '@core/index';
 
-import { Badge, Body, Button, Card, Chip, ErrorText, H2, Row, Screen, Small } from '@/components/ui';
+import { Badge, Body, Button, Card, Chip, ErrorText, FadeIn, H2, IconButton, Row, Screen, Small } from '@/components/ui';
 import { callFunction } from '@/lib/backend';
 import { speakFrench, startWebRecognition, stopSpeaking, webRecognitionAvailable } from '@/lib/speech';
 import type { SpeakingSession } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, radius, space } from '@/lib/theme';
+import { colors, font, lineHeight, radius, space, weight } from '@/lib/theme';
 import { useCountdown, useElapsed } from '@/lib/useTimer';
 
 function toRequest(d: Directive, prompt: SpeakingPrompt) {
@@ -211,7 +212,10 @@ export default function ExaminerSession() {
           <Card>
             <H2>Questions you could ask</H2>
             {prompt.suggestedQuestions.map((q) => (
-              <Body key={q}>• {q}</Body>
+              <Row key={q} style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+                <View style={styles.bullet} />
+                <Body style={{ flex: 1 }}>{q}</Body>
+              </Row>
             ))}
             <Small>Prepare your own too: the examiner will add surprises.</Small>
           </Card>
@@ -225,12 +229,12 @@ export default function ExaminerSession() {
         <Row>
           {hasPrep ? (
             prep.running ? (
-              <Button label="Pause" variant="secondary" onPress={prep.pause} />
+              <Button label="Pause" icon={Pause} variant="secondary" onPress={prep.pause} />
             ) : (
-              <Button label="Start preparation timer" variant="secondary" onPress={prep.start} />
+              <Button label="Start preparation timer" icon={Timer} variant="secondary" onPress={prep.start} />
             )
           ) : null}
-          <Button label={hasPrep ? "I'm ready, start talking" : 'Start the conversation'} onPress={startTalk} loading={busy} />
+          <Button label={hasPrep ? "I'm ready, start talking" : 'Start the conversation'} icon={Play} onPress={startTalk} loading={busy} />
         </Row>
         {error ? <ErrorText>{error}</ErrorText> : null}
       </Screen>
@@ -243,16 +247,23 @@ export default function ExaminerSession() {
         options={{
           title: `Task ${session.task} · ${profile.name}`,
           headerRight: () => (
-            <Body style={{ paddingRight: space.md, color: remaining < 30 ? colors.danger : colors.text, fontVariant: ['tabular-nums'] }}>
-              ⏱ {formatSeconds(remaining)}
-            </Body>
+            <View style={[styles.timer, remaining < 30 && { backgroundColor: colors.dangerSoft }]} accessibilityLabel={`Time left ${formatSeconds(remaining)}`}>
+              <Timer size={16} color={remaining < 30 ? colors.danger : colors.muted} strokeWidth={2.25} />
+              <Text style={[styles.timerText, remaining < 30 && { color: colors.danger }]}>{formatSeconds(remaining)}</Text>
+            </View>
           ),
         }}
       />
       <Row>
-        <Chip label={showText ? 'Hide examiner text' : 'Show examiner text'} selected={!showText} onPress={() => setShowText((v) => !v)} />
         <Chip
-          label={state.voiceOn ? '🔊 Voice on' : '🔇 Voice off'}
+          label={showText ? 'Hide examiner text' : 'Show examiner text'}
+          icon={showText ? EyeOff : Eye}
+          selected={!showText}
+          onPress={() => setShowText((v) => !v)}
+        />
+        <Chip
+          label={state.voiceOn ? 'Voice on' : 'Voice off'}
+          icon={state.voiceOn ? Volume2 : VolumeX}
           selected={state.voiceOn}
           onPress={() => dispatch({ type: 'setVoice', on: !state.voiceOn })}
         />
@@ -261,21 +272,31 @@ export default function ExaminerSession() {
       </Row>
       {session.task === 2 && showHelp ? <Small>{prompt.prompt_fr}</Small> : null}
 
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: space.sm, paddingVertical: space.sm }}>
-        {session.turns.map((t, i) => (
-          <View key={i} style={[styles.bubble, t.speaker === 'examiner' ? styles.examiner : styles.learner]}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Small>{t.speaker === 'examiner' ? 'Examinateur' : 'Vous'}</Small>
-              {t.speaker === 'examiner' ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="Play this line" onPress={() => speakFrench(t.text)}>
-                  <Text style={{ fontSize: 18 }}>🔊</Text>
-                </Pressable>
-              ) : null}
-            </Row>
-            <Text style={styles.bubbleText}>{t.speaker === 'examiner' && !showText ? '• • •' : t.text}</Text>
-          </View>
-        ))}
-        {busy ? <Small>The examiner is thinking…</Small> : null}
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: space.md, paddingVertical: space.sm }}>
+        {session.turns.map((t, i) =>
+          t.speaker === 'examiner' ? (
+            <FadeIn key={i} style={[styles.bubble, styles.examiner]}>
+              <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                <Text style={styles.who}>Examinateur</Text>
+                <View style={{ margin: -space.sm }}>
+                  <IconButton icon={Volume2} label="Play this line" size={18} onPress={() => speakFrench(t.text)} />
+                </View>
+              </Row>
+              <Text style={styles.bubbleText}>{!showText ? '• • •' : t.text}</Text>
+            </FadeIn>
+          ) : (
+            <FadeIn key={i} style={[styles.bubble, styles.learner]}>
+              <Text style={[styles.who, { color: colors.learnerMuted }]}>Vous</Text>
+              <Text style={[styles.bubbleText, { color: colors.learnerText }]}>{t.text}</Text>
+            </FadeIn>
+          ),
+        )}
+        {busy ? (
+          <FadeIn style={styles.thinking}>
+            <ActivityIndicator size="small" color={colors.muted} />
+            <Small>The examiner is thinking…</Small>
+          </FadeIn>
+        ) : null}
       </ScrollView>
 
       {error ? <ErrorText>{error}</ErrorText> : null}
@@ -285,11 +306,12 @@ export default function ExaminerSession() {
           <Button label="See your review" onPress={endNow} />
         </Card>
       ) : (
-        <View style={{ gap: space.sm }}>
+        <View style={styles.composer}>
           <TextInput
             value={input}
             onChangeText={onType}
             placeholder="Répondez en français…"
+            placeholderTextColor={colors.subtle}
             multiline
             style={styles.input}
             accessibilityLabel="Your answer"
@@ -297,12 +319,15 @@ export default function ExaminerSession() {
           />
           <Small>
             {webRecognitionAvailable()
-              ? 'Tap 🎤 to speak (your browser turns speech into text), then check the text and send.'
+              ? 'Tap Speak (your browser turns speech into text), then check the text and send.'
               : 'Tip: tap the microphone on your keyboard to dictate in French, then send.'}
           </Small>
           <Row>
-            {webRecognitionAvailable() ? <Button label={listening ? '■ Stop' : '🎤 Speak'} variant="secondary" onPress={toggleMic} /> : null}
-            <Button label="Send" onPress={send} disabled={!input.trim() || busy} loading={busy} />
+            {webRecognitionAvailable() ? (
+              <Button label={listening ? 'Stop' : 'Speak'} icon={listening ? Square : Mic} variant={listening ? 'danger' : 'secondary'} onPress={toggleMic} />
+            ) : null}
+            <Button label="Send" icon={SendHorizontal} onPress={send} disabled={!input.trim() || busy} loading={busy} />
+            <View style={{ flex: 1 }} />
             <Button label="End now" variant="ghost" onPress={endNow} />
           </Row>
         </View>
@@ -312,18 +337,48 @@ export default function ExaminerSession() {
 }
 
 const styles = StyleSheet.create({
-  bubble: { padding: space.md, borderRadius: radius.lg, maxWidth: '88%', gap: 4 },
-  examiner: { backgroundColor: colors.examiner, alignSelf: 'flex-start' },
-  learner: { backgroundColor: colors.learner, alignSelf: 'flex-end' },
-  bubbleText: { fontSize: font.large, color: colors.text, lineHeight: 24 },
-  input: {
-    minHeight: 70,
-    maxHeight: 160,
-    backgroundColor: colors.card,
+  bubble: { paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.xl, maxWidth: '86%', gap: space.xs },
+  examiner: {
+    backgroundColor: colors.examiner,
+    borderWidth: 1,
     borderColor: colors.border,
+    borderTopLeftRadius: radius.sm,
+    alignSelf: 'flex-start',
+  },
+  learner: { backgroundColor: colors.learner, borderTopRightRadius: radius.sm, alignSelf: 'flex-end' },
+  who: { fontSize: font.caption, lineHeight: lineHeight.caption, fontWeight: weight.semibold, color: colors.muted },
+  bubbleText: { fontSize: font.large, color: colors.text, lineHeight: lineHeight.large },
+  thinking: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
+  bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 9 },
+  composer: {
+    gap: space.sm,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: space.md,
+  },
+  input: {
+    minHeight: 64,
+    maxHeight: 160,
+    borderColor: colors.borderStrong,
     borderWidth: 1,
     borderRadius: radius.md,
     padding: space.md,
     fontSize: font.large,
+    lineHeight: lineHeight.large - 3,
+    color: colors.text,
+    outlineColor: colors.primary,
   },
+  timer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    marginRight: space.md,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs + 2,
+  },
+  timerText: { fontSize: font.body, fontWeight: weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
 });

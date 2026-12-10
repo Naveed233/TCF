@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { RotateCcw, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -125,7 +126,7 @@ export default function SpeakingReview() {
           <H2>AI feedback</H2>
           <Body>Get rubric scores, corrections, a conversation review and an improved version one level up.</Body>
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button label="Get AI feedback" onPress={getFeedback} loading={busy} disabled={m.totalLearnerWords < 10} />
+          <Button label="Get AI feedback" icon={Sparkles} onPress={getFeedback} loading={busy} disabled={m.totalLearnerWords < 10} />
           {m.totalLearnerWords < 10 ? <Small>Say a bit more first (at least 10 words).</Small> : null}
         </Card>
       )}
@@ -141,7 +142,7 @@ export default function SpeakingReview() {
           ))}
         </View>
       </Card>
-      <Button label={session.mode === 'solo' ? 'Practise again' : 'Redo with the same examiner'} onPress={redo} />
+      <Button label={session.mode === 'solo' ? 'Practise again' : 'Redo with the same examiner'} icon={RotateCcw} onPress={redo} />
     </Screen>
   );
 }

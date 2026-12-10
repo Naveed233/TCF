@@ -3,7 +3,7 @@
  * Writes the examiner's next line. The app's rule engine decides the move
  * (directive); twist and follow-up text come from bundled content, never the client.
  */
-import { structuredCall } from '../_shared/claude.ts';
+import { structuredCall } from '../_shared/ai.ts';
 import { EXAMINERS, SPEAKING_PROMPTS } from '../_shared/content.ts';
 import { handler, HttpError, json, readBody } from '../_shared/http.ts';
 import { examinerPrompt } from '../_shared/prompts.ts';
@@ -34,6 +34,7 @@ Deno.serve(
     await takeQuota(user.id, 'examiner-turn');
     const { data, model } = await structuredCall({
       schema: ExaminerReplySchema,
+      name: 'examiner_reply',
       system,
       user: userMessage,
       effort: 'low',

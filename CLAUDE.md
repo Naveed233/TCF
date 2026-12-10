@@ -59,7 +59,9 @@ Not affiliated with FEI or IRCC.
 ### AI
 - The AI writes words; deterministic code makes decisions (score→NCLC, scheduling, unlocking).
 - Model calls only in Edge Functions; API keys only in function secrets.
-  Default model claude-opus-5-5; structured JSON output validated with Zod; refusal fallback on.
+  Provider (owner decision 2026-12-10): OpenAI when OPENAI_API_KEY is set (model from OPENAI_MODEL,
+  default gpt-6.2-sol); Claude claude-opus-5-5 only if just ANTHROPIC_API_KEY is set.
+  Structured JSON output validated with Zod; refusals handled. Pin npm versions older than 24 h (Deno policy).
 - Every AI score is labelled "estimate". Improved answers target the learner's level +1.
 - Per-user daily quotas on every AI endpoint, anonymous users included.
 

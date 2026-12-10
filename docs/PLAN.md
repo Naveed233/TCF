@@ -26,5 +26,5 @@ Status: ✅ done · 🔨 in progress · ⏳ next
 - Original content only. No real-exam questions.
 
 ## Blocked until you provide
-- Anthropic API key + speech-to-text key (saved as Supabase Edge Function secrets, never in the app).
+- OpenAI API key (`OPENAI_API_KEY` Edge Function secret, never in the app). Speech-to-text provider still undecided.
 - Running `supabase db push` and `supabase functions deploy` from your machine.

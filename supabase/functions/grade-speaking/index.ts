@@ -2,7 +2,7 @@
  * POST { task, promptId, profileId, turns, targetNclc, metrics } → { feedback, model }
  * Grades a speaking practice (examiner conversation or solo answer) from its transcript.
  */
-import { structuredCall } from '../_shared/claude.ts';
+import { structuredCall } from '../_shared/ai.ts';
 import { SPEAKING_PROMPTS } from '../_shared/content.ts';
 import { handler, HttpError, json, readBody } from '../_shared/http.ts';
 import { speakingGradePrompt } from '../_shared/prompts.ts';
@@ -30,6 +30,7 @@ Deno.serve(
     });
     const { data, model } = await structuredCall({
       schema: SpeakingFeedbackSchema,
+      name: 'speaking_feedback',
       system,
       user: userMessage,
       effort: 'high',

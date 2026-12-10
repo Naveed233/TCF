@@ -3,7 +3,7 @@
  * Grades one TCF writing task with the rubric. Stateless except for the daily quota;
  * the app stores the result.
  */
-import { structuredCall } from '../_shared/claude.ts';
+import { structuredCall } from '../_shared/ai.ts';
 import { WRITING_SETS } from '../_shared/content.ts';
 import { handler, HttpError, json, readBody } from '../_shared/http.ts';
 import { writingGradePrompt } from '../_shared/prompts.ts';
@@ -25,6 +25,7 @@ Deno.serve(
     const { system, user: userMessage } = writingGradePrompt(set, body.task, body.text, body.targetNclc, wordCount);
     const { data, model } = await structuredCall({
       schema: FeedbackSchema,
+      name: 'writing_feedback',
       system,
       user: userMessage,
       effort: 'high',

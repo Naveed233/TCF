@@ -41,11 +41,9 @@ npx supabase init
 npx supabase link --project-ref wytihrooxdvqqexuezns
 ```
 ```bash
-npx supabase db push
+npx supabase db push --remote
 ```
-```bash
-npx supabase secrets set ANTHROPIC_API_KEY=your-key
-```
+Then add the secret `OPENAI_API_KEY` in Dashboard → Edge Functions → Secrets (optional: `OPENAI_MODEL`, default `gpt-6.2-sol`).
 ```bash
 npx supabase functions deploy grade-writing grade-speaking examiner-turn delete-account
 ```

@@ -7,15 +7,24 @@ Branch `claude/app-v2`, copied from V1 (`claude/v1-final`, commit 44ce2d7). V1 s
 |---|---|
 | Learners | Owner: Japanese · owner's wife: Spanish · owner's parents: Quranic / Classical Arabic |
 | Menus and explanations | English for everyone |
-| Goals | Everyday conversation, an exam, reading and writing; everyone starts as a complete beginner |
+| Goals (updated) | Japanese: from JLPT N3 upward, speaking, listening and reading (kana already known). Spanish (Spain): basic to intermediate, speaking and listening. Quranic Arabic: learning the Quran and understanding its meaning |
 | Hosting | Separate Supabase project and separate Vercel site; V1's backend is never touched |
 
 ## Courses
 | Course | Path | Exam target | Notes |
 |---|---|---|---|
-| Japanese | Hiragana → katakana → JLPT N5 words and grammar → listening → conversation with the AI partner (polite form) → first kanji | JLPT N5 | Japanese font needed |
-| Spanish | A1 basics → listening → conversation with the AI partner → writing with AI feedback (reuses V1's writing pipeline) | DELE A1 | Spain or Latin America: owner to choose |
-| Quranic Arabic | Letters and their forms → vowel marks (harakat) → reading words → short surahs (Juz' Amma) with word-by-word meanings → common Quranic vocabulary and simple grammar for understanding | none (no standard exam exists) | No conversation track: Classical Arabic is not spoken day to day |
+| Japanese | JLPT N3 → N2 → N1: graded reading passages with furigana on tap and word glosses, listening dialogues (natural voices), conversation with the AI partner at the learner's level, review of missed words and grammar | JLPT N3, then N2, N1 | No kana trainer (owner reads kana); Japanese font needed |
+| Spanish (Spain) | A1 → B2: listening dialogues in Castilian Spanish (natural voices), conversation with the AI partner (tú/vosotros, Spain vocabulary), short speaking tasks with feedback | DELE A2–B2 optional | Speaking and listening first; little writing |
+| Quranic Arabic | Understanding the Quran: surah by surah with word-by-word meanings, translation and recitation; letters and vowel marks as a refresher where needed; common Quranic vocabulary and simple grammar | none (no standard exam exists) | No conversation track: Classical Arabic is not spoken day to day |
+
+### Sources for the Quranic course (free; V2 is private and non-commercial, which these terms allow)
+| Need | Source | Terms (as found 2026-12-10; confirm on each site) |
+|---|---|---|
+| Arabic text (Uthmani) | [Tanzil](https://tanzil.net) | Verbatim copies allowed, changes not allowed, attribution required |
+| English meaning | Tanzil translations, e.g. Saheeh International (`en.sahih`) | Non-commercial use only |
+| Verified translations | [QuranEnc.com](https://quranenc.com) API (open, no key) | Check per translation |
+| Word-by-word meaning and grammar | [Quranic Arabic Corpus](https://corpus.quran.com) | GNU GPL, non-commercial, citation required |
+| Recitation audio (human reciters) | [Al Quran Cloud](https://alquran.cloud) CDN | Free non-commercial redistribution; personal and educational use |
 
 ### Rules for Quranic content (non-negotiable)
 - Quran text only from an authoritative digital edition (Tanzil, Uthmani script), copied verbatim with its required attribution. Never AI-generated, never edited.
@@ -34,11 +43,11 @@ Branch `claude/app-v2`, copied from V1 (`claude/v1-final`, commit 44ce2d7). V1 s
 | Phase | Scope | Estimate |
 |---|---|---|
 | 0 | New backend, course model, per-person course choice, access code | 1–2 |
-| 1 | Japanese: kana trainer, N5 starter (words, grammar, listening, AI conversation) | 2–3 |
-| 2 | Spanish: A1 starter, reusing phase 1 | 1–2 |
-| 3 | Quranic Arabic: letters and harakat trainer, Juz' Amma reader with meanings and human recitation | 2–3, plus review |
+| 1 | Japanese N3: reading with furigana and glosses, listening, AI conversation, review | 2–3 |
+| 2 | Spanish (Spain) A1–B2: listening and AI conversation, reusing phase 1 | 1–2 |
+| 3 | Quranic Arabic: surah reader (Tanzil text, word-by-word meanings, translation, human recitation), Quranic vocabulary review | 2–3, plus review |
 
 ## Needed from the owner
-- Create a new free Supabase project for V2 and add `OPENAI_API_KEY` to its Edge Function secrets.
-- Spanish variety: Spain or Latin America.
-- Who will check the Quranic course.
+- Done: new Supabase project for V2. Still: connect GitHub (production branch `claude/app-v2`), add `OPENAI_API_KEY`, turn on anonymous sign-ins, send the project URL and publishable key.
+- Done: Spanish from Spain.
+- Who will check the Quranic course (sources above are established, but a person should still check the app).

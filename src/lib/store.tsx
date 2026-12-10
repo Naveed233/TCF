@@ -4,7 +4,8 @@ import { AppState as RNAppState, Platform } from 'react-native';
 
 import { initialState, migrate, reducer, type Action, type AppState } from './state';
 
-const STORAGE_KEY = 'nclc-prep:state:v1';
+// V2 has its own key: it never reads or overwrites V1 progress.
+const STORAGE_KEY = 'parleo-v2:state';
 const SAVE_DELAY_MS = 600;
 
 type Store = { state: AppState; dispatch: (action: Action) => void; ready: boolean };

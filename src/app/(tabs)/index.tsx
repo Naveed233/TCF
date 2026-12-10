@@ -1,122 +1,88 @@
 import { Redirect, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { minScoreFor, overallNclc, SKILL_INFO, type Skill } from '@core/index';
+import { COURSES } from '@core/index';
 
-import { ArrowRight } from '@/components/icons';
 import { CocoSays } from '@/components/coco';
-import { RouteMap } from '@/components/route-map';
-import { SKILL_ICON } from '@/components/skill';
-import { Badge, Body, Button, Card, FadeIn, H2, Notice, Row, Screen, Small } from '@/components/ui';
-import { estimates, nextAction } from '@/lib/estimates';
+import { CourseBadge, courseTitle, SKILL_ICON, SKILL_LABEL, SKILL_ROUTE } from '@/components/course';
+import { Plus } from '@/components/icons';
+import { Button, Card, Chip, H2, Label, Notice, Row, Screen, Segmented, Small } from '@/components/ui';
+import { BRAND } from '@/lib/brand';
+import { activeProfile } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, ink, lineHeight, radius, shadow, skillColors, space, weight } from '@/lib/theme';
-
-const SKILL_ROUTE: Record<Skill, '/speaking' | '/writing' | '/practice'> = {
-  EO: '/speaking',
-  EE: '/writing',
-  CE: '/practice',
-  CO: '/practice',
-};
-
-const SOURCE_LABEL = {
-  mock: 'from a mock test',
-  practice: 'from your practice',
-  'ai-feedback': 'from AI feedback',
-  placement: 'from placement',
-  none: '',
-} as const;
+import { colors, courseColors, font, fonts, lineHeight, radius, shadow, space } from '@/lib/theme';
 
 export default function Home() {
-  const { state } = useStore();
-  if (!state.onboarded) return <Redirect href="/onboarding" />;
-
-  const est = estimates(state);
-  const overall = overallNclc({ CO: est.CO.nclc, CE: est.CE.nclc, EE: est.EE.nclc, EO: est.EO.nclc });
-  const action = nextAction(state);
-  const actionText =
-    action.reason === 'no-data'
-      ? `Start with ${SKILL_INFO[action.skill].en.toLowerCase()}: we need one result to plan your next step.`
-      : action.reason === 'maintain'
-        ? `All skills are at your target. Keep ${SKILL_INFO[action.skill].en.toLowerCase()} sharp: it is your lowest.`
-        : `${SKILL_INFO[action.skill].en} is your weakest skill, and your lowest skill decides eligibility.`;
+  const { state, dispatch } = useStore();
+  const profile = activeProfile(state);
+  if (!profile) return <Redirect href="/onboarding" />;
+  const course = COURSES[profile.courseId];
+  const tint = courseColors[profile.courseId];
+  const rtl = course.direction === 'rtl';
 
   return (
     <Screen>
-      <CocoSays mood="happy" fr="Bonjour ! Prêt(e) pour ton TCF Canada ?" en="Let's get you ready for your TCF Canada." />
-      <FadeIn style={styles.route}>
-        <H2 style={styles.routeTitle}>Goal: NCLC {state.targetNclc} in all four skills</H2>
-        <Row style={{ alignItems: 'baseline' }}>
-          {overall !== null ? <Text style={styles.overall}>{overall}</Text> : null}
-          <Body style={styles.routeMuted}>
-            {overall === null ? 'Overall estimate: not enough data yet' : `Overall estimate: NCLC ${overall}`}
-          </Body>
-        </Row>
-        <RouteMap target={state.targetNclc} levels={{ EO: est.EO.nclc, EE: est.EE.nclc, CE: est.CE.nclc, CO: est.CO.nclc }} />
-        <Small style={styles.routeMuted}>
-          For NCLC {state.targetNclc} you need about {minScoreFor('EO', state.targetNclc) ?? '–'}/20 in speaking and writing, and{' '}
-          {minScoreFor('CE', state.targetNclc) ?? '–'}+ in reading. Your overall level is your lowest skill.
-        </Small>
-      </FadeIn>
+      <CocoSays mood="happy" line={course.greeting.text} en={course.greeting.en} rtl={rtl} />
 
-      <Card skill={action.skill}>
-        <H2>Next best step</H2>
-        <Body>{actionText}</Body>
-        <Button
-          label={`Practise ${SKILL_INFO[action.skill].en.toLowerCase()}`}
-          icon={ArrowRight}
-          skill={action.skill}
-          onPress={() => router.push(SKILL_ROUTE[action.skill])}
+      {state.profiles.length > 1 ? (
+        <View style={{ gap: space.xs }}>
+          <Label>Learner</Label>
+          <Row>
+            {state.profiles.map((p) => (
+              <Chip key={p.id} label={p.name} selected={p.id === profile.id} onPress={() => dispatch({ type: 'switchProfile', id: p.id })} />
+            ))}
+          </Row>
+        </View>
+      ) : null}
+
+      <Card style={{ backgroundColor: tint.soft, borderColor: tint.soft, boxShadow: 'none' }}>
+        <Row style={{ flexWrap: 'nowrap' }}>
+          <CourseBadge courseId={profile.courseId} size={52} />
+          <View style={{ flex: 1, gap: space.xxs }}>
+            <H2>{profile.name}</H2>
+            <Small style={{ color: tint.text }}>{courseTitle(profile.courseId)}</Small>
+          </View>
+        </Row>
+        <Label>Level</Label>
+        <Segmented
+          options={course.levels.map((l) => ({ value: l.id, label: l.id.length <= 3 ? l.id : (l.short ?? l.label) }))}
+          value={profile.levelId}
+          onChange={(levelId) => dispatch({ type: 'setLevel', profileId: profile.id, levelId })}
         />
+        <Small>{course.levels.find((l) => l.id === profile.levelId)?.description}</Small>
       </Card>
 
       <View style={styles.grid}>
-        {(['EO', 'EE', 'CE', 'CO'] as const).map((skill) => {
-          const e = est[skill];
-          const below = e.nclc !== null && e.nclc < state.targetNclc;
+        {course.skills.map((skill) => {
           const Icon = SKILL_ICON[skill];
           return (
             <Pressable
               key={skill}
               accessibilityRole="button"
-              accessibilityLabel={`Open ${SKILL_INFO[skill].en}`}
+              accessibilityLabel={`Open ${SKILL_LABEL[skill]}`}
               onPress={() => router.push(SKILL_ROUTE[skill])}
-              style={({ pressed }) => [styles.skillCard, pressed && styles.skillPressed]}
+              style={({ pressed }) => [styles.tile, pressed && { backgroundColor: colors.surfaceAlt }]}
             >
-              <View style={[styles.skillIcon, { backgroundColor: skillColors[skill].soft }]}>
-                <Icon size={28} color={skillColors[skill].text} duotone />
+              <View style={[styles.tileIcon, { backgroundColor: tint.soft }]}>
+                <Icon size={28} color={tint.text} duotone />
               </View>
-              <View style={{ gap: space.xxs }}>
-                <H2>{SKILL_INFO[skill].en}</H2>
-                <Small>{SKILL_INFO[skill].fr}</Small>
-              </View>
-              <Badge
-                label={e.nclc === null ? 'No estimate yet' : `≈ NCLC ${e.nclc}`}
-                tone={e.nclc === null ? 'muted' : below ? 'warning' : 'success'}
-              />
-              {e.source !== 'none' ? <Small>{SOURCE_LABEL[e.source]}</Small> : null}
+              <Text style={styles.tileLabel}>{SKILL_LABEL[skill]}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Notice>
-        Unofficial practice. TCF is a trademark of France Éducation international. Not affiliated with FEI or IRCC. All
-        levels shown are estimates.
-      </Notice>
+      <Button label="Add a learner" icon={Plus} variant="secondary" onPress={() => router.push('/onboarding')} />
+      <Notice>{BRAND.full}: a private family app. Practice content is AI-drafted unless marked otherwise.</Notice>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  route: { backgroundColor: ink.bg, borderRadius: radius.lg, padding: space.lg + 4, gap: space.md, boxShadow: shadow.raised },
-  routeTitle: { color: ink.text, fontSize: font.large },
-  routeMuted: { color: ink.muted },
-  overall: { fontSize: font.hero + 8, lineHeight: lineHeight.hero + 6, ...weight.bold, color: ink.text, letterSpacing: -1, fontVariant: ['tabular-nums'] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  skillCard: {
+  tile: {
     flexGrow: 1,
-    flexBasis: 160,
+    flexBasis: 140,
     gap: space.md,
     backgroundColor: colors.card,
     borderRadius: radius.lg,
@@ -125,6 +91,6 @@ const styles = StyleSheet.create({
     boxShadow: shadow.card,
     padding: space.lg,
   },
-  skillPressed: { backgroundColor: colors.surfaceAlt },
-  skillIcon: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  tileIcon: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  tileLabel: { color: colors.heading, fontSize: font.large, lineHeight: lineHeight.large, fontFamily: fonts.heading },
 });

@@ -1,23 +1,24 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking } from 'react-native';
+import { View } from 'react-native';
 
-import { ArrowSquareOut, Trash } from '@/components/icons';
+import { COURSES } from '@core/index';
+
+import { CourseBadge } from '@/components/course';
+import { Plus, Trash } from '@/components/icons';
 import { Badge, Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Small } from '@/components/ui';
 import { backendConfigured, deleteAccount, ensureSession } from '@/lib/backend';
+import { BRAND } from '@/lib/brand';
+import { activeProfile } from '@/lib/state';
 import { useStore } from '@/lib/store';
-
-const RESOURCES = [
-  { name: 'FEI: official TCF Canada page and sample tests', url: 'https://www.france-education-international.fr/test/tcf-canada?langue=fr' },
-  { name: 'IRCC: language test equivalency charts', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/standard-requirements/language-requirements/test-equivalency-charts.html' },
-  { name: 'TV5MONDE: Apprendre le français', url: 'https://apprendre.tv5monde.com/' },
-  { name: 'RFI: Français facile', url: 'https://francaisfacile.rfi.fr/' },
-];
+import { space } from '@/lib/theme';
 
 export default function Settings() {
   const { state, dispatch } = useStore();
+  const current = activeProfile(state);
   const [userId, setUserId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,47 +45,66 @@ export default function Settings() {
   return (
     <Screen>
       <Card>
-        <H2>Target level</H2>
-        <Row>
-          {[4, 5, 6, 7, 8, 9, 10].map((t) => (
-            <Chip key={t} label={`NCLC ${t}`} selected={state.targetNclc === t} onPress={() => dispatch({ type: 'setTarget', target: t })} />
-          ))}
-        </Row>
+        <H2>Learners on this device</H2>
+        {state.profiles.map((p) => (
+          <View key={p.id} style={{ gap: space.xs }}>
+            <Row style={{ flexWrap: 'nowrap' }}>
+              <CourseBadge courseId={p.courseId} size={40} />
+              <View style={{ flex: 1 }}>
+                <Body>{p.name}</Body>
+                <Small>
+                  {COURSES[p.courseId].name} · {COURSES[p.courseId].levels.find((l) => l.id === p.levelId)?.label}
+                </Small>
+              </View>
+              {p.id === current?.id ? (
+                <Badge label="Active" tone="success" />
+              ) : (
+                <Button label="Switch" variant="ghost" onPress={() => dispatch({ type: 'switchProfile', id: p.id })} />
+              )}
+            </Row>
+            {removing === p.id ? (
+              <Row>
+                <Button
+                  label={`Remove ${p.name}`}
+                  variant="danger"
+                  onPress={() => {
+                    dispatch({ type: 'removeProfile', id: p.id });
+                    setRemoving(null);
+                    if (state.profiles.length === 1) router.replace('/onboarding');
+                  }}
+                />
+                <Button label="Cancel" variant="ghost" onPress={() => setRemoving(null)} />
+              </Row>
+            ) : (
+              <Button label="Remove" icon={Trash} variant="ghost" style={{ alignSelf: 'flex-start' }} onPress={() => setRemoving(p.id)} />
+            )}
+          </View>
+        ))}
+        <Button label="Add a learner" icon={Plus} variant="secondary" onPress={() => router.push('/onboarding')} />
       </Card>
 
       <Card>
-        <H2>Examiner voice</H2>
+        <H2>Voice</H2>
         <Row>
           <Chip label="Voice on" selected={state.voiceOn} onPress={() => dispatch({ type: 'setVoice', on: true })} />
           <Chip label="Voice off" selected={!state.voiceOn} onPress={() => dispatch({ type: 'setVoice', on: false })} />
         </Row>
-        <Small>Uses your device’s French voice. Install a French (Canada) voice in your phone settings for the best accent.</Small>
+        <Small>Spoken replies use your device&apos;s voice for each language. Install Japanese, Spanish (Spain) or Arabic voices in your phone settings for the best sound.</Small>
       </Card>
 
       <Card>
         <H2>Account</H2>
         {backendConfigured ? (
-          <>
-            <Badge label={userId ? 'Signed in (guest account)' : 'Not connected'} tone={userId ? 'success' : 'warning'} />
-            <Small>
-              You use a guest account: no email needed. Your progress is linked to this device. Account upgrade (email) comes in a later
-              version.
-            </Small>
-          </>
+          <Badge label={userId ? 'Signed in (guest account)' : 'Not connected'} tone={userId ? 'success' : 'warning'} />
         ) : (
-          <>
-            <Badge label="Offline build: data stays on this device" tone="warning" />
-            <Small>AI feedback and the AI examiner need the server set up (see README).</Small>
-          </>
+          <Badge label="Offline build: data stays on this device" tone="warning" />
         )}
+        <Small>No email needed. Progress is saved on this device.</Small>
       </Card>
 
       <Card tone="danger">
-        <H2>Delete my data</H2>
-        <Body>
-          Deletes your progress on this device{backendConfigured ? ', your guest account, your saved answers and recordings on the server' : ''}. This
-          cannot be undone.
-        </Body>
+        <H2>Delete all data</H2>
+        <Body>Deletes every learner and all progress on this device{backendConfigured ? ', and the guest account on the server' : ''}. This cannot be undone.</Body>
         {error ? <ErrorText>{error}</ErrorText> : null}
         {confirming ? (
           <Row>
@@ -92,27 +112,11 @@ export default function Settings() {
             <Button label="Cancel" variant="ghost" onPress={() => setConfirming(false)} />
           </Row>
         ) : (
-          <Button label="Delete my data" icon={Trash} variant="danger" onPress={() => setConfirming(true)} />
+          <Button label="Delete all data" icon={Trash} variant="danger" onPress={() => setConfirming(true)} />
         )}
       </Card>
 
-      <Card>
-        <H2>Free resources (official and public)</H2>
-        {RESOURCES.map((r) => (
-          <Button key={r.url} label={r.name} icon={ArrowSquareOut} variant="ghost" style={{ justifyContent: 'flex-start' }} onPress={() => Linking.openURL(r.url)} />
-        ))}
-      </Card>
-
-      <Card>
-        <H2>About</H2>
-        <Small>
-          Unofficial practice app. TCF is a trademark of France Éducation international (FEI). Not affiliated with FEI or IRCC. Practice
-          content is original and AI-drafted, not yet reviewed by a teacher. AI scores are estimates, not official results.
-        </Small>
-        <Small>Writing and speaking rubric adapted from Objectif NCLC, READ FRANCE SAS, CC BY 4.0 (creativecommons.org/licenses/by/4.0), modified.</Small>
-        <Small>IRCC score tables: canada.ca, retrieved 2026-12-09. Check the official pages before relying on them.</Small>
-      </Card>
-      <Notice>Version 0.1.0</Notice>
+      <Notice>{BRAND.full} · private family app · version 2.0.0-dev</Notice>
     </Screen>
   );
 }

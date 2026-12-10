@@ -1,0 +1,37 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { COURSES, type CourseId, type CourseSkill } from '@core/index';
+
+import { BookOpen, Books, ChatsCircle, Headphones, type IconComponent } from '@/components/icons';
+import { courseColors, font, radius, weight } from '@/lib/theme';
+
+export const SKILL_LABEL: Record<CourseSkill, string> = { speaking: 'Speak', listening: 'Listen', reading: 'Read', quran: 'Quran' };
+export const SKILL_ICON: Record<CourseSkill, IconComponent> = { speaking: ChatsCircle, listening: Headphones, reading: BookOpen, quran: Books };
+/** Tab route for each skill. */
+export const SKILL_ROUTE: Record<CourseSkill, '/speak' | '/listen' | '/read' | '/quran'> = {
+  speaking: '/speak',
+  listening: '/listen',
+  reading: '/read',
+  quran: '/quran',
+};
+
+/** Square tile with the course's native name initial, in the course colour. */
+export function CourseBadge({ courseId, size = 48 }: { courseId: CourseId; size?: number }) {
+  const c = courseColors[courseId];
+  const glyph = { ja: '日', es: 'Ñ', 'ar-quran': 'ق' }[courseId];
+  return (
+    <View style={[styles.badge, { width: size, height: size, backgroundColor: c.soft }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Text style={[styles.glyph, { color: c.text, fontSize: size * 0.48 }]}>{glyph}</Text>
+    </View>
+  );
+}
+
+export function courseTitle(courseId: CourseId): string {
+  const c = COURSES[courseId];
+  return `${c.name} · ${c.nativeName}`;
+}
+
+const styles = StyleSheet.create({
+  badge: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  glyph: { ...weight.bold, fontSize: font.title, includeFontPadding: false },
+});

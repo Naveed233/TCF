@@ -35,15 +35,8 @@ function Navigator() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="onboarding" options={{ title: 'Welcome', headerBackVisible: false }} />
+      <Stack.Screen name="onboarding" options={{ title: 'Learner' }} />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-      <Stack.Screen name="review" options={{ title: 'Review' }} />
-      <Stack.Screen name="writing/[setId]" options={{ title: 'Writing' }} />
-      <Stack.Screen name="writing/feedback/[id]" options={{ title: 'Writing feedback' }} />
-      <Stack.Screen name="speaking/session/[id]" options={{ title: 'AI examiner' }} />
-      <Stack.Screen name="speaking/solo/[promptId]" options={{ title: 'Speaking practice' }} />
-      <Stack.Screen name="speaking/review/[id]" options={{ title: 'Speaking review' }} />
-      <Stack.Screen name="practice/[section]" options={{ title: 'Practice' }} />
     </Stack>
   );
 }

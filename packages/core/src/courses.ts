@@ -5,7 +5,7 @@
 export type CourseId = 'ja' | 'es' | 'ar-quran';
 export type CourseSkill = 'speaking' | 'listening' | 'reading' | 'quran';
 
-export type CourseLevel = { id: string; label: string; description: string };
+export type CourseLevel = { id: string; label: string; description: string; /** Fits a level switch button. */ short?: string };
 
 export type Course = {
   id: CourseId;
@@ -72,8 +72,8 @@ export const COURSES: Record<CourseId, Course> = {
     direction: 'rtl',
     levels: [
       { id: 'juz-amma', label: "Juz' Amma", description: 'Short surahs: reading, recitation and word-by-word meaning.' },
-      { id: 'vocabulary', label: 'Core vocabulary', description: 'The most frequent Quranic words and roots.' },
-      { id: 'longer', label: 'Longer passages', description: 'Understanding longer surahs with simple grammar.' },
+      { id: 'vocabulary', label: 'Core vocabulary', short: 'Vocabulary', description: 'The most frequent Quranic words and roots.' },
+      { id: 'longer', label: 'Longer passages', short: 'Long surahs', description: 'Understanding longer surahs with simple grammar.' },
     ],
     skills: ['quran', 'listening'],
     greeting: { text: 'السَّلَامُ عَلَيْكُمْ', en: 'Peace be upon you.' },

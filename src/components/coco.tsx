@@ -1,11 +1,12 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Circle, ClipPath, Defs, Ellipse, G, Path, Rect, Svg, Text as SvgText } from 'react-native-svg';
+import { Circle, Ellipse, Path, Rect, Svg, Text as SvgText } from 'react-native-svg';
 
 import { brand, colors, font, lineHeight, radius, shadow, space, weight } from '@/lib/theme';
 
 /**
- * Coco, Parléo's mascot: a French rooster in a beret, red scarf and striped shirt.
+ * Coco, the family's practice buddy: a friendly rooster in a red scarf and a plain navy shirt
+ * (language-neutral: no beret or stripes in V2).
  * Drawn in code (flat vector) as a stand-in until illustrated artwork exists.
  */
 export type CocoMood = 'happy' | 'thinking' | 'encouraging' | 'celebrating' | 'determined';
@@ -60,24 +61,12 @@ function Beak({ open }: { open: boolean }) {
 }
 
 export function Coco({ mood = 'happy', size = 120 }: { mood?: CocoMood; size?: number }) {
-  const clipId = `coco-shirt-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const smiling = mood === 'happy' || mood === 'celebrating';
   const closedBeak = mood === 'thinking' || mood === 'determined';
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Defs>
-        <ClipPath id={clipId}>
-          <Path d={SHIRT} />
-        </ClipPath>
-      </Defs>
-      {/* Striped shirt */}
-      <Path d={SHIRT} fill="#FFFFFF" />
-      <G clipPath={`url(#${clipId})`} fill={N}>
-        <Rect x={40} y={164} width={120} height={7} />
-        <Rect x={40} y={178} width={120} height={7} />
-        <Rect x={40} y={192} width={120} height={7} />
-      </G>
-      <Path d="M44 200 Q46 160 74 152 L126 152 Q154 160 156 200" fill="none" stroke={N} strokeWidth={SW} strokeLinejoin="round" />
+      {/* Plain shirt */}
+      <Path d={SHIRT} fill={N} stroke={N} strokeWidth={SW} strokeLinejoin="round" />
       {/* Wing: raised to celebrate, waving to encourage */}
       {mood === 'celebrating' ? (
         <Path d="M146 168 Q176 150 178 112 Q170 104 162 112 Q156 140 138 156Z" fill="#FFFFFF" stroke={N} strokeWidth={SW} strokeLinejoin="round" />
@@ -88,6 +77,10 @@ export function Coco({ mood = 'happy', size = 120 }: { mood?: CocoMood; size?: n
           <Rect x={160} y={112} width={12} height={26} rx={6} fill="#FFFFFF" stroke={N} strokeWidth={SW} />
         </>
       ) : null}
+      {/* Comb on top of the head */}
+      <Circle cx={86} cy={50} r={11} fill={RED} stroke={N} strokeWidth={SW} />
+      <Circle cx={101} cy={41} r={12} fill={RED} stroke={N} strokeWidth={SW} />
+      <Circle cx={116} cy={49} r={11} fill={RED} stroke={N} strokeWidth={SW} />
       {/* Head */}
       <Path
         d="M100 46 C134 46 154 70 152 104 C150 136 128 154 100 154 C72 154 50 136 48 104 C46 70 66 46 100 46Z"
@@ -97,13 +90,6 @@ export function Coco({ mood = 'happy', size = 120 }: { mood?: CocoMood; size?: n
       />
       <Ellipse cx={68} cy={118} rx={9} ry={6} fill="#FF8FA0" opacity={0.55} />
       <Ellipse cx={132} cy={118} rx={9} ry={6} fill="#FF8FA0" opacity={0.55} />
-      {/* Beret */}
-      <Path d="M44 74 C40 52 66 34 100 34 C130 34 150 46 146 62 C142 72 120 70 100 70 C78 70 58 82 44 74Z" fill={N} />
-      <Path d="M58 70 Q90 62 140 64" fill="none" stroke="#2F4A70" strokeWidth={3} strokeLinecap="round" />
-      {/* Comb poking out of the beret */}
-      <Circle cx={110} cy={30} r={10} fill={RED} stroke={N} strokeWidth={SW} />
-      <Circle cx={126} cy={33} r={9} fill={RED} stroke={N} strokeWidth={SW} />
-      <Circle cx={138} cy={42} r={7.5} fill={RED} stroke={N} strokeWidth={SW} />
       {/* Brows and eyes */}
       {mood === 'thinking' ? <Path d="M108 76 Q120 70 132 76" fill="none" stroke={N} strokeWidth={4} strokeLinecap="round" /> : null}
       {mood === 'encouraging' ? (
@@ -140,14 +126,28 @@ export function Coco({ mood = 'happy', size = 120 }: { mood?: CocoMood; size?: n
   );
 }
 
-/** Coco with a speech bubble: a short French line, optionally with its English meaning. */
-export function CocoSays({ mood, fr, en, size = 88, children }: { mood: CocoMood; fr: string; en?: string; size?: number; children?: ReactNode }) {
+/** Coco with a speech bubble: a short line in the course language, optionally with its English meaning. */
+export function CocoSays({
+  mood,
+  line,
+  en,
+  rtl,
+  size = 88,
+  children,
+}: {
+  mood: CocoMood;
+  line: string;
+  en?: string;
+  rtl?: boolean;
+  size?: number;
+  children?: ReactNode;
+}) {
   return (
     <View style={styles.row}>
       <Coco mood={mood} size={size} />
       <View style={styles.bubble}>
         <View style={styles.tail} />
-        <Text style={styles.fr}>{fr}</Text>
+        <Text style={[styles.line, rtl && { writingDirection: 'rtl', textAlign: 'right' }]}>{line}</Text>
         {en ? <Text style={styles.en}>{en}</Text> : null}
         {children}
       </View>
@@ -181,6 +181,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     transform: [{ rotate: '45deg' }],
   },
-  fr: { color: colors.heading, fontSize: font.large, lineHeight: lineHeight.large, ...weight.bold },
+  line: { color: colors.heading, fontSize: font.large, lineHeight: lineHeight.large, ...weight.bold },
   en: { color: colors.muted, fontSize: font.small, lineHeight: lineHeight.small, ...weight.regular },
 });

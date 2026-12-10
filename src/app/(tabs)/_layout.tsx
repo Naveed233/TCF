@@ -2,9 +2,13 @@ import { Link, Tabs } from 'expo-router';
 import { Pressable, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BookOpen, ChartLineUp, ChatsCircle, GearSix, House, type IconComponent, PenNib } from '@/components/icons';
+import { COURSES, type CourseSkill } from '@core/index';
+
+import { BookOpen, Books, ChatsCircle, GearSix, Headphones, House, type IconComponent } from '@/components/icons';
 import { Logo } from '@/components/logo';
-import { colors, font, lineHeight, skillColors, TOUCH, weight, WIDE_BREAKPOINT } from '@/lib/theme';
+import { activeProfile } from '@/lib/state';
+import { useStore } from '@/lib/store';
+import { colors, courseColors, font, lineHeight, TOUCH, weight, WIDE_BREAKPOINT } from '@/lib/theme';
 
 function tabIcon(Icon: IconComponent) {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
@@ -42,6 +46,12 @@ export default function TabsLayout() {
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_BREAKPOINT;
   const insets = useSafeAreaInsets();
+  const { state } = useStore();
+  const profile = activeProfile(state);
+  const course = profile ? COURSES[profile.courseId] : null;
+  const tint = profile ? courseColors[profile.courseId] : { text: colors.primary, soft: colors.primarySoft };
+  // A tab shows only when the learner's course trains that skill.
+  const shown = (skill: CourseSkill) => (course?.skills.includes(skill) ? {} : { href: null });
   // Each tab item has 5 px padding top and bottom and a 28 px icon box; the label needs 16 px more (it was clipped at 48 px).
   const bottomBar = { height: 60 + insets.bottom, paddingTop: 0, paddingBottom: insets.bottom };
   return (
@@ -52,7 +62,7 @@ export default function TabsLayout() {
         tabBarVariant: wide ? 'material' : 'uikit',
         tabBarLabelPosition: wide ? 'below-icon' : undefined,
         tabBarStyle: { backgroundColor: colors.card, borderColor: colors.border, ...(wide ? null : bottomBar) },
-            tabBarLabelStyle: { fontSize: font.caption, lineHeight: lineHeight.caption, ...weight.heading },
+        tabBarLabelStyle: { fontSize: font.caption, lineHeight: lineHeight.caption, ...weight.heading },
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         headerTintColor: colors.text,
@@ -60,14 +70,11 @@ export default function TabsLayout() {
         headerRight: () => <SettingsButton />,
       }}
     >
-      <Tabs.Screen name="index" options={{ ...tab('Home', House, colors.primary, colors.primarySoft, wide), headerTitle: () => <Logo /> }} />
-      <Tabs.Screen name="speaking" options={tab('Speaking', ChatsCircle, skillColors.EO.text, skillColors.EO.soft, wide)} />
-      <Tabs.Screen name="writing" options={tab('Writing', PenNib, skillColors.EE.text, skillColors.EE.soft, wide)} />
-      <Tabs.Screen
-        name="practice"
-        options={tab('Reading & Listening', BookOpen, skillColors.CE.text, skillColors.CE.soft, wide, 'Read/Listen')}
-      />
-      <Tabs.Screen name="progress" options={tab('Progress', ChartLineUp, colors.primary, colors.primarySoft, wide)} />
+      <Tabs.Screen name="index" options={{ ...tab('Home', House, tint.text, tint.soft, wide), headerTitle: () => <Logo /> }} />
+      <Tabs.Screen name="speak" options={{ ...tab('Speak', ChatsCircle, tint.text, tint.soft, wide), ...shown('speaking') }} />
+      <Tabs.Screen name="listen" options={{ ...tab('Listen', Headphones, tint.text, tint.soft, wide), ...shown('listening') }} />
+      <Tabs.Screen name="read" options={{ ...tab('Read', BookOpen, tint.text, tint.soft, wide), ...shown('reading') }} />
+      <Tabs.Screen name="quran" options={{ ...tab('Quran', Books, tint.text, tint.soft, wide), ...shown('quran') }} />
     </Tabs>
   );
 }

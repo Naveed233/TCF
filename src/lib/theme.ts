@@ -1,6 +1,6 @@
 import { Easing, Platform } from 'react-native';
 
-import type { Skill } from '@core/index';
+import type { CourseId, Skill } from '@core/index';
 
 /**
  * Design tokens, Parléo brand (owner's brand brief, 2026-12-10): crème grounds, midnight navy
@@ -59,6 +59,13 @@ export const skillColors: Record<Skill, { line: string; text: string; soft: stri
   EE: { line: '#9B87FF', text: '#5B3FD9', soft: '#EFEBFF', fill: '#6A4AE8', onFill: '#FFFFFF' },
   CE: { line: '#F4C95D', text: '#8A5A00', soft: '#FFF4D6', fill: '#F4C95D', onFill: brand.navy },
   CO: { line: '#38BDF8', text: '#0369A1', soft: '#E3F4FF', fill: '#0369A1', onFill: '#FFFFFF' },
+};
+
+/** V2: one colour per course (Japanese red, Spain gold, Quran green). Same AA pairs as skills. */
+export const courseColors: Record<CourseId, { line: string; text: string; soft: string; fill: string; onFill: string }> = {
+  ja: skillColors.EO,
+  es: skillColors.CE,
+  'ar-quran': { line: '#34D399', text: '#047857', soft: '#E3F4EC', fill: '#047857', onFill: '#FFFFFF' },
 };
 
 /** The navy route card on Home. */

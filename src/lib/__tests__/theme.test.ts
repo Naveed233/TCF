@@ -1,7 +1,7 @@
 import { SKILLS } from '@core/index';
 
 import { ICON_DATA } from '@/components/icon-data';
-import { colors, ink, skillColors } from '@/lib/theme';
+import { colors, courseColors, ink, skillColors } from '@/lib/theme';
 
 /** WCAG 2.x contrast ratio between two #RRGGBB colours. */
 function contrast(a: string, b: string): number {
@@ -43,6 +43,15 @@ describe('theme contrast (WCAG AA)', () => {
 
   it.each(SKILLS)('%s skill colours: text, button and line pairs', (skill) => {
     const c = skillColors[skill];
+    expect(contrast(c.text, colors.card)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.text, colors.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.text, c.soft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.onFill, c.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.line, ink.bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(Object.keys(courseColors))('%s course colours: text, button and line pairs', (course) => {
+    const c = courseColors[course as keyof typeof courseColors];
     expect(contrast(c.text, colors.card)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.text, colors.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.text, c.soft)).toBeGreaterThanOrEqual(4.5);

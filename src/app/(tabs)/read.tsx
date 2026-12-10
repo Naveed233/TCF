@@ -12,6 +12,7 @@ import { useStore } from '@/lib/store';
 import { colors, courseColors, font, fonts, lineHeight, radius, space } from '@/lib/theme';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+const NO_LINE_START = '、。，．！？」』）】ー';
 
 export default function Read() {
   const { state } = useStore();
@@ -40,7 +41,16 @@ function ReadingSet({ passages }: { passages: ReadingPassage[] }) {
 /** Japanese text; with readings on, each word with furigana is drawn with its reading above. */
 function RubyText({ text, readings }: { text: string; readings: boolean }) {
   if (!readings) return <Text style={styles.jp}>{plainText(text)}</Text>;
-  const cells = parseRuby(text).flatMap((t) => (t.ruby ? [t] : [...t.base].map((ch) => ({ base: ch, ruby: undefined }))));
+  // Japanese line-breaking rule: closing punctuation never starts a line, so it joins the cell before it.
+  const cells: { base: string; ruby?: string }[] = [];
+  for (const t of parseRuby(text)) {
+    const pieces: { base: string; ruby?: string }[] = t.ruby ? [t] : [...t.base].map((ch) => ({ base: ch }));
+    for (const piece of pieces) {
+      const prev = cells[cells.length - 1];
+      if (prev && !piece.ruby && NO_LINE_START.includes(piece.base)) prev.base += piece.base;
+      else cells.push({ ...piece });
+    }
+  }
   return (
     <View style={styles.rubyWrap} accessible accessibilityLabel={plainText(text)}>
       {cells.map((c, i) => (

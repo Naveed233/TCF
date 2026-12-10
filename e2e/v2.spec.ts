@@ -83,6 +83,18 @@ test('Listen: play, answer, then the transcript and translation unlock (Spanish 
   await expect(visibleText(page, /It’s three euros fifty/)).toBeVisible();
 });
 
+test('progress is saved per learner: a finished recording is ticked and counted on Home', async ({ page }) => {
+  await addLearner(page, 'Sara', 'Spanish (Spain)', 'A1 · Beginner');
+  const count = LISTENING.filter((i) => i.course === 'es' && i.level === 'A1').length;
+  await expect(visibleText(page, `${count} to do at this level`)).toBeVisible();
+  await tab(page, 'Listen').click();
+  const item = LISTENING.find((i) => i.id === 'es-a1-cafe')!;
+  await page.getByRole('radio', { name: item.options[item.answerIndex]! }).locator('visible=true').click();
+  await expect(button(page, /^✓ 1\. At a café$/)).toBeVisible();
+  await tab(page, 'Home').click();
+  await expect(visibleText(page, `1 of ${count} done · 1 correct`)).toBeVisible();
+});
+
 test('Speak: situations for the level; without the server, a clear message instead of a dead button', async ({ page }) => {
   await addLearner(page, 'Naveed', 'Japanese', 'JLPT N3');
   await tab(page, 'Speak').click();

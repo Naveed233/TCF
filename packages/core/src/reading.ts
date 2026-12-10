@@ -105,6 +105,38 @@ export const READING: readonly ReadingPassage[] = [
       { id: 'ja-n1-ai-work-2', question: 'According to history, technological innovation has…', options: ['removed some jobs while creating new ones', 'only created jobs', 'only removed jobs', 'had no effect on jobs'], answerIndex: 0 },
     ],
   },
+  {
+    id: 'ja-n3-library',
+    level: 'N3',
+    title: '図書館のルール',
+    text: '{市立|しりつ}{図書館|としょかん}では、{本|ほん}を{一人|ひとり}{十冊|じゅっさつ}まで{二週間|にしゅうかん}{借|か}りることができます。{返|かえ}すのが{遅|おく}れた{場合|ばあい}は、{遅|おく}れた{日数|にっすう}と{同|おな}じ{期間|きかん}、{新|あたら}しい{本|ほん}を{借|か}りられません。また、{館内|かんない}での{飲食|いんしょく}は{禁止|きんし}されていますが、ふたのある{飲|の}み{物|もの}は{二階|にかい}の{休憩室|きゅうけいしつ}で{飲|の}むことができます。',
+    translation: 'At the city library, each person can borrow up to ten books for two weeks. If you return books late, you cannot borrow new books for as many days as you were late. Eating and drinking are not allowed inside, but drinks with a lid can be had in the rest room on the second floor.',
+    glossary: [
+      { word: '借りる', reading: 'かりる', meaning: 'to borrow' },
+      { word: '禁止', reading: 'きんし', meaning: 'prohibited' },
+      { word: '休憩室', reading: 'きゅうけいしつ', meaning: 'rest room, break room' },
+    ],
+    questions: [
+      { id: 'ja-n3-library-1', question: 'How many books can one person borrow?', options: ['Ten', 'Two', 'Twelve', 'Twenty'], answerIndex: 0 },
+      { id: 'ja-n3-library-2', question: 'Where can you have a drink?', options: ['In the second-floor rest room, if it has a lid', 'Anywhere in the library', 'Nowhere in the library', 'Only at the entrance'], answerIndex: 0 },
+    ],
+  },
+  {
+    id: 'ja-n3-email',
+    level: 'N3',
+    title: '同僚からのメール',
+    text: '{田中|たなか}さん、お{疲|つか}れさまです。{明日|あした}の{打|う}ち{合|あ}わせですが、{会議室|かいぎしつ}が{使|つか}えなくなったので、{場所|ばしょ}を{三階|さんがい}のカフェスペースに{変更|へんこう}します。{時間|じかん}は{変|か}わりません。{資料|しりょう}は{私|わたし}が{準備|じゅんび}しますので、{田中|たなか}さんはノートパソコンだけ{持|も}ってきてください。よろしくお{願|ねが}いします。{山本|やまもと}',
+    translation: 'Tanaka-san, thank you for your hard work. About tomorrow’s meeting: the meeting room can no longer be used, so I am moving it to the café space on the third floor. The time stays the same. I will prepare the documents, so please just bring your laptop. Thank you. Yamamoto',
+    glossary: [
+      { word: '打ち合わせ', reading: 'うちあわせ', meaning: 'meeting' },
+      { word: '変更', reading: 'へんこう', meaning: 'change' },
+      { word: '資料', reading: 'しりょう', meaning: 'documents, materials' },
+    ],
+    questions: [
+      { id: 'ja-n3-email-1', question: 'What changed about the meeting?', options: ['The place', 'The time', 'The date', 'Who attends'], answerIndex: 0 },
+      { id: 'ja-n3-email-2', question: 'What should Tanaka bring?', options: ['Only a laptop', 'The documents', 'Nothing at all', 'Coffee for everyone'], answerIndex: 0 },
+    ],
+  },
 ];
 
 export function readingFor(level: string): ReadingPassage[] {

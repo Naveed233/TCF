@@ -1,4 +1,4 @@
-import { activeProfile, initialState, MAX_PROFILES, migrate, reducer, type Profile } from '@/lib/state';
+import { activeProfile, initialState, MAX_PROFILES, migrate, reducer, resultsFor, type Profile } from '@/lib/state';
 
 const ja: Profile = { id: 'p1', name: 'Naveed', courseId: 'ja', levelId: 'N3', createdAt: '2026-12-10' };
 const es: Profile = { id: 'p2', name: 'Wife', courseId: 'es', levelId: 'A1', createdAt: '2026-12-10' };
@@ -38,6 +38,27 @@ describe('profiles', () => {
   });
 });
 
+describe('results', () => {
+  const base = reducer(reducer(initialState, { type: 'addProfile', profile: ja }), { type: 'addProfile', profile: es });
+  const r = (profileId: string, itemId: string, correct: boolean, at = '2026-12-10T00:00:00Z') => ({ type: 'recordResult' as const, result: { profileId, itemId, correct, at } });
+
+  it('keep the latest answer per learner and item, separately per learner', () => {
+    let s = reducer(base, r('p1', 'ja-n3-station', false));
+    s = reducer(s, r('p1', 'ja-n3-station', true, '2026-12-10T01:00:00Z'));
+    s = reducer(s, r('p2', 'es-a1-cafe', true));
+    expect(resultsFor(s, 'p1').get('ja-n3-station')?.correct).toBe(true);
+    expect(resultsFor(s, 'p1').size).toBe(1);
+    expect(resultsFor(s, 'p2').get('es-a1-cafe')?.correct).toBe(true);
+  });
+
+  it('go when their learner is removed', () => {
+    let s = reducer(base, r('p1', 'x', true));
+    s = reducer(s, r('p2', 'y', true));
+    s = reducer(s, { type: 'removeProfile', id: 'p1' });
+    expect(s.results.map((x) => x.itemId)).toEqual(['y']);
+  });
+});
+
 describe('migrate', () => {
   it('ignores V1 saves and garbage', () => {
     expect(migrate({ version: 1, targetNclc: 7 })).toEqual(initialState);
@@ -55,5 +76,20 @@ describe('migrate', () => {
     expect(s.profiles.map((p) => p.id)).toEqual(['p1']);
     expect(s.activeProfileId).toBe('p1');
     expect(s.voiceOn).toBe(false);
+    expect(s.results).toEqual([]);
+  });
+
+  it('keeps valid results of known learners only', () => {
+    const s = migrate({
+      version: 2,
+      profiles: [ja],
+      activeProfileId: 'p1',
+      results: [
+        { profileId: 'p1', itemId: 'a', correct: true, at: 't' },
+        { profileId: 'ghost', itemId: 'b', correct: true, at: 't' },
+        { profileId: 'p1', itemId: 'c', correct: 'yes', at: 't' },
+      ],
+    });
+    expect(s.results.map((x) => x.itemId)).toEqual(['a']);
   });
 });

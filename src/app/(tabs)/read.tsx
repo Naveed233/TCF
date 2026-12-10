@@ -7,7 +7,7 @@ import { parseRuby, plainText, readingFor, shuffledOptions, type ReadingPassage,
 import { SpeakerHigh } from '@/components/icons';
 import { Body, Button, Card, Chip, H2, Label, Row, Screen, Small, Title } from '@/components/ui';
 import { speakText, stopSpeaking } from '@/lib/speech';
-import { activeProfile } from '@/lib/state';
+import { activeProfile, resultsFor } from '@/lib/state';
 import { useStore } from '@/lib/store';
 import { colors, courseColors, font, fonts, lineHeight, radius, space } from '@/lib/theme';
 
@@ -19,10 +19,12 @@ export default function Read() {
   const profile = activeProfile(state);
   if (!profile) return <Redirect href="/onboarding" />;
   if (profile.courseId !== 'ja') return <Redirect href="/" />;
-  return <ReadingSet key={`${profile.id}:${profile.levelId}`} passages={readingFor(profile.levelId)} />;
+  return <ReadingSet key={`${profile.id}:${profile.levelId}`} passages={readingFor(profile.levelId)} profileId={profile.id} />;
 }
 
-function ReadingSet({ passages }: { passages: ReadingPassage[] }) {
+function ReadingSet({ passages, profileId }: { passages: ReadingPassage[]; profileId: string }) {
+  const { state } = useStore();
+  const done = resultsFor(state, profileId);
   const [index, setIndex] = useState(0);
   const passage = passages[index];
   return (
@@ -30,10 +32,10 @@ function ReadingSet({ passages }: { passages: ReadingPassage[] }) {
       <Title>Read</Title>
       <Row>
         {passages.map((p, i) => (
-          <Chip key={p.id} label={p.title} selected={i === index} onPress={() => setIndex(i)} />
+          <Chip key={p.id} label={`${p.questions.every((q) => done.has(q.id)) ? '✓ ' : ''}${p.title}`} selected={i === index} onPress={() => setIndex(i)} />
         ))}
       </Row>
-      {passage ? <Passage key={passage.id} passage={passage} /> : <Body muted>No texts at this level yet.</Body>}
+      {passage ? <Passage key={passage.id} passage={passage} profileId={profileId} /> : <Body muted>No texts at this level yet.</Body>}
     </Screen>
   );
 }
@@ -63,7 +65,8 @@ function RubyText({ text, readings }: { text: string; readings: boolean }) {
   );
 }
 
-function Passage({ passage }: { passage: ReadingPassage }) {
+function Passage({ passage, profileId }: { passage: ReadingPassage; profileId: string }) {
+  const { dispatch } = useStore();
   const ja = courseColors.ja;
   const [readings, setReadings] = useState(false);
   const [showWords, setShowWords] = useState(false);
@@ -99,7 +102,16 @@ function Passage({ passage }: { passage: ReadingPassage }) {
       </Card>
 
       {passage.questions.map((q, n) => (
-        <QuestionCard key={q.id} n={n + 1} q={q} chosen={answers[q.id]} onChoose={(i) => setAnswers((a) => ({ ...a, [q.id]: i }))} />
+        <QuestionCard
+          key={q.id}
+          n={n + 1}
+          q={q}
+          chosen={answers[q.id]}
+          onChoose={(i, correct) => {
+            setAnswers((a) => ({ ...a, [q.id]: i }));
+            dispatch({ type: 'recordResult', result: { profileId, itemId: q.id, correct, at: new Date().toISOString() } });
+          }}
+        />
       ))}
 
       {allAnswered ? (
@@ -114,7 +126,7 @@ function Passage({ passage }: { passage: ReadingPassage }) {
   );
 }
 
-function QuestionCard({ n, q, chosen, onChoose }: { n: number; q: ReadingQuestion; chosen: number | undefined; onChoose: (i: number) => void }) {
+function QuestionCard({ n, q, chosen, onChoose }: { n: number; q: ReadingQuestion; chosen: number | undefined; onChoose: (i: number, correct: boolean) => void }) {
   const { options, answerIndex } = shuffledOptions(q);
   const answered = chosen !== undefined;
   return (
@@ -128,7 +140,7 @@ function QuestionCard({ n, q, chosen, onChoose }: { n: number; q: ReadingQuestio
           return (
             <Pressable
               key={opt}
-              onPress={() => !answered && onChoose(i)}
+              onPress={() => !answered && onChoose(i, i === answerIndex)}
               accessibilityRole="radio"
               accessibilityState={{ checked: isChosen, disabled: answered }}
               style={[

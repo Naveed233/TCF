@@ -12,14 +12,21 @@ export type Profile = {
   createdAt: string;
 };
 
+/** One answered question (a listening item or a reading question), per learner. */
+export type Result = { profileId: string; itemId: string; correct: boolean; at: string };
+
 export type AppState = {
   version: 2;
   profiles: Profile[];
   activeProfileId: string | null;
   voiceOn: boolean;
+  results: Result[];
 };
 
-export const initialState: AppState = { version: 2, profiles: [], activeProfileId: null, voiceOn: true };
+export const initialState: AppState = { version: 2, profiles: [], activeProfileId: null, voiceOn: true, results: [] };
+
+/** Keeps local storage small (web localStorage is ~5 MB). */
+export const MAX_RESULTS = 3000;
 
 export type Action =
   | { type: 'hydrate'; state: AppState }
@@ -28,6 +35,7 @@ export type Action =
   | { type: 'removeProfile'; id: string }
   | { type: 'setLevel'; profileId: string; levelId: string }
   | { type: 'setVoice'; on: boolean }
+  | { type: 'recordResult'; result: Result }
   | { type: 'reset' };
 
 export const MAX_PROFILES = 8;
@@ -45,7 +53,7 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'removeProfile': {
       const profiles = state.profiles.filter((p) => p.id !== action.id);
       const activeProfileId = state.activeProfileId === action.id ? (profiles[0]?.id ?? null) : state.activeProfileId;
-      return { ...state, profiles, activeProfileId };
+      return { ...state, profiles, activeProfileId, results: state.results.filter((r) => r.profileId !== action.id) };
     }
     case 'setLevel': {
       return {
@@ -57,6 +65,12 @@ export function reducer(state: AppState, action: Action): AppState {
     }
     case 'setVoice':
       return { ...state, voiceOn: action.on };
+    case 'recordResult': {
+      // The latest answer to an item replaces an earlier one for the same learner.
+      const { profileId, itemId } = action.result;
+      const rest = state.results.filter((r) => !(r.profileId === profileId && r.itemId === itemId));
+      return { ...state, results: [...rest, action.result].slice(-MAX_RESULTS) };
+    }
     case 'reset':
       return initialState;
   }
@@ -76,5 +90,14 @@ export function migrate(raw: unknown): AppState {
       COURSES[p.courseId].levels.some((l) => l.id === p.levelId),
   );
   const activeProfileId = profiles.some((p) => p.id === r.activeProfileId) ? r.activeProfileId! : (profiles[0]?.id ?? null);
-  return { version: 2, profiles, activeProfileId, voiceOn: r.voiceOn !== false };
+  const ids = new Set(profiles.map((p) => p.id));
+  const results = (Array.isArray(r.results) ? r.results : []).filter(
+    (x): x is Result => !!x && ids.has(x.profileId) && typeof x.itemId === 'string' && typeof x.correct === 'boolean' && typeof x.at === 'string',
+  );
+  return { version: 2, profiles, activeProfileId, voiceOn: r.voiceOn !== false, results: results.slice(-MAX_RESULTS) };
+}
+
+/** This learner's latest result per item. */
+export function resultsFor(state: AppState, profileId: string): Map<string, Result> {
+  return new Map(state.results.filter((r) => r.profileId === profileId).map((r) => [r.itemId, r]));
 }

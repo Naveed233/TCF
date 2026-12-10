@@ -10,7 +10,7 @@ import { PersonSimpleWalk, Play } from '@/components/icons';
 import { Badge, Body, Button, Card, Chip, H2, Row, Screen, Small, Title } from '@/components/ui';
 import { useListeningAudio } from '@/lib/audio';
 import { speakText, stopSpeaking } from '@/lib/speech';
-import { activeProfile } from '@/lib/state';
+import { activeProfile, resultsFor } from '@/lib/state';
 import { useStore } from '@/lib/store';
 import { colors, courseColors, font, fonts, lineHeight, radius, space } from '@/lib/theme';
 
@@ -30,10 +30,12 @@ export default function Listen() {
     );
   }
   const items = listeningFor(profile.courseId, profile.levelId);
-  return <ListeningSet key={`${profile.id}:${profile.levelId}`} items={items} courseId={profile.courseId} />;
+  return <ListeningSet key={`${profile.id}:${profile.levelId}`} items={items} courseId={profile.courseId} profileId={profile.id} />;
 }
 
-function ListeningSet({ items, courseId }: { items: V2ListeningItem[]; courseId: 'ja' | 'es' }) {
+function ListeningSet({ items, courseId, profileId }: { items: V2ListeningItem[]; courseId: 'ja' | 'es'; profileId: string }) {
+  const { state, dispatch } = useStore();
+  const done = resultsFor(state, profileId);
   const [index, setIndex] = useState(0);
   const item = items[index];
   const course = COURSES[courseId];
@@ -42,16 +44,36 @@ function ListeningSet({ items, courseId }: { items: V2ListeningItem[]; courseId:
       <Title>Listen</Title>
       <Row>
         {items.map((it, i) => (
-          <Chip key={it.id} label={`${i + 1}. ${it.title}`} selected={i === index} onPress={() => setIndex(i)} />
+          <Chip key={it.id} label={`${done.has(it.id) ? '✓ ' : ''}${i + 1}. ${it.title}`} selected={i === index} onPress={() => setIndex(i)} />
         ))}
       </Row>
-      {item ? <Question key={item.id} item={item} locale={course.locale} tint={courseColors[courseId]} /> : <Body muted>No recordings at this level yet.</Body>}
+      {item ? (
+        <Question
+          key={item.id}
+          item={item}
+          locale={course.locale}
+          tint={courseColors[courseId]}
+          onAnswered={(correct) => dispatch({ type: 'recordResult', result: { profileId, itemId: item.id, correct, at: new Date().toISOString() } })}
+        />
+      ) : (
+        <Body muted>No recordings at this level yet.</Body>
+      )}
       {item && index < items.length - 1 ? <Button label="Next recording" variant="secondary" onPress={() => setIndex(index + 1)} /> : null}
     </Screen>
   );
 }
 
-function Question({ item, locale, tint }: { item: V2ListeningItem; locale: string; tint: { text: string; soft: string } }) {
+function Question({
+  item,
+  locale,
+  tint,
+  onAnswered,
+}: {
+  item: V2ListeningItem;
+  locale: string;
+  tint: { text: string; soft: string };
+  onAnswered: (correct: boolean) => void;
+}) {
   const audio = useListeningAudio(item.id);
   const { options, answerIndex } = shuffledOptions(item);
   const [plays, setPlays] = useState(0);
@@ -88,7 +110,11 @@ function Question({ item, locale, tint }: { item: V2ListeningItem; locale: strin
           return (
             <Pressable
               key={opt}
-              onPress={() => !answered && setChosen(i)}
+              onPress={() => {
+                if (answered) return;
+                setChosen(i);
+                onAnswered(i === answerIndex);
+              }}
               accessibilityRole="radio"
               accessibilityState={{ checked: isChosen, disabled: answered }}
               style={[

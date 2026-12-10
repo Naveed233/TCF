@@ -1,14 +1,14 @@
 import { Redirect, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COURSES } from '@core/index';
+import { COURSES, listeningFor, readingFor, type CourseSkill } from '@core/index';
 
 import { CocoSays } from '@/components/coco';
 import { CourseBadge, courseTitle, SKILL_ICON, SKILL_LABEL, SKILL_ROUTE } from '@/components/course';
 import { Plus } from '@/components/icons';
 import { Button, Card, Chip, H2, Label, Notice, Row, Screen, Segmented, Small } from '@/components/ui';
 import { BRAND } from '@/lib/brand';
-import { activeProfile } from '@/lib/state';
+import { activeProfile, resultsFor, type Profile } from '@/lib/state';
 import { useStore } from '@/lib/store';
 import { colors, courseColors, font, fonts, lineHeight, radius, shadow, space } from '@/lib/theme';
 
@@ -19,6 +19,7 @@ export default function Home() {
   const course = COURSES[profile.courseId];
   const tint = courseColors[profile.courseId];
   const rtl = course.direction === 'rtl';
+  const done = resultsFor(state, profile.id);
 
   return (
     <Screen>
@@ -67,6 +68,7 @@ export default function Home() {
                 <Icon size={28} color={tint.text} duotone />
               </View>
               <Text style={styles.tileLabel}>{SKILL_LABEL[skill]}</Text>
+              {progressLine(skill, profile, done) ? <Small>{progressLine(skill, profile, done)}</Small> : null}
             </Pressable>
           );
         })}
@@ -76,6 +78,17 @@ export default function Home() {
       <Notice>{BRAND.full}: a private family app. Practice content is AI-drafted unless marked otherwise.</Notice>
     </Screen>
   );
+}
+
+/** "3 of 6 done" for skills with practice items at this level; null for the others. */
+function progressLine(skill: CourseSkill, profile: Profile, done: Map<string, { correct: boolean }>): string | null {
+  let ids: string[] = [];
+  if (skill === 'listening' && profile.courseId !== 'ar-quran') ids = listeningFor(profile.courseId, profile.levelId).map((i) => i.id);
+  if (skill === 'reading' && profile.courseId === 'ja') ids = readingFor(profile.levelId).flatMap((p) => p.questions.map((q) => q.id));
+  if (!ids.length) return null;
+  const answered = ids.filter((id) => done.has(id));
+  const right = answered.filter((id) => done.get(id)!.correct).length;
+  return answered.length ? `${answered.length} of ${ids.length} done · ${right} correct` : `${ids.length} to do at this level`;
 }
 
 const styles = StyleSheet.create({

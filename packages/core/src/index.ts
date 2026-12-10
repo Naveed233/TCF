@@ -16,3 +16,4 @@ export * from './content.ts';
 export * from './courses.ts';
 export * from './scenarios.ts';
 export * from './listening.ts';
+export * from './reading.ts';

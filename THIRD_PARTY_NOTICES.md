@@ -16,3 +16,10 @@ Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). Bundle
 Copyright (c) 2015-2016 Horcrux. MIT License.
 Transitive dependencies: css-select, css-what, domhandler, domutils, domelementtype, entities, nth-check (BSD-2-Clause);
 source-map (BSD-3-Clause); css-tree, dom-serializer (MIT); boolbase (ISC); mdn-data (CC0-1.0).
+
+## Amiri Quran (SIL Open Font License 1.1)
+Copyright 2010-2022 The Amiri Quran Project Authors (https://github.com/aliftype/amiri). Bundled via @expo-google-fonts/amiri-quran (V2).
+
+## Quran text, translation and recitation (V2, fetched at runtime, not bundled)
+Tanzil Project Uthmani text (tanzil.net; verbatim, attribution required), Saheeh International English translation (non-commercial use),
+Mishary Rashid Alafasy recitation, delivered by Al Quran Cloud (alquran.cloud); word-by-word meanings from Quran.com. Shown unmodified with attribution.

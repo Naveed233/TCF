@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+import { LISTENING } from '../packages/core/src/listening';
+import { READING } from '../packages/core/src/reading';
+
 import { addLearner, button, freshStart, tab, visibleText } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -48,11 +51,53 @@ test('the level choice survives a reload', async ({ page }) => {
   await expect(visibleText(page, 'News, work and opinions at natural speed.')).toBeVisible();
 });
 
-test('a skill tile opens its screen, which says what is coming', async ({ page }) => {
+test('Read: Japanese text with furigana, words, questions and the translation after answering', async ({ page }) => {
   await addLearner(page, 'Naveed', 'Japanese', 'JLPT N3');
   await page.getByLabel('Open Read').locator('visible=true').click();
-  await expect(visibleText(page, 'Coming in the next update')).toBeVisible();
-  await expect(visibleText(page, /Furigana and word meanings on tap/)).toBeVisible();
+  await expect(visibleText(page, /先月、会社の近くに引っ越しました/)).toBeVisible();
+  await button(page, 'Show readings (furigana)').click();
+  await expect(visibleText(page, 'せんげつ')).toBeVisible();
+  await button(page, 'Words to know').click();
+  await expect(visibleText(page, /to move house/)).toBeVisible();
+  const q1 = READING[0]!.questions[0]!;
+  const q2 = READING[0]!.questions[1]!;
+  await page.getByRole('radio', { name: new RegExp(q1.options[q1.answerIndex]!) }).locator('visible=true').click();
+  await expect(visibleText(page, 'Correct!')).toBeVisible();
+  await page.getByRole('radio', { name: new RegExp(q2.options[q2.answerIndex]!) }).locator('visible=true').click();
+  await button(page, 'Show English translation').click();
+  await expect(visibleText(page, /Last month I moved near my company/)).toBeVisible();
+});
+
+test('Listen: play, answer, then the transcript and translation unlock (Spanish from Spain)', async ({ page }) => {
+  await addLearner(page, 'Sara', 'Spanish (Spain)', 'A1 · Beginner');
+  await tab(page, 'Listen').click();
+  const item = LISTENING.find((i) => i.id === 'es-a1-cafe')!;
+  // Exact accessible names: the Home tile is labelled "Open Listen".
+  await page.getByRole('button', { name: 'Listen', exact: true }).locator('visible=true').click();
+  await expect(page.getByRole('button', { name: 'Listen again', exact: true }).locator('visible=true')).toBeVisible();
+  await expect(button(page, 'Show transcript')).toBeHidden();
+  await page.getByRole('radio', { name: item.options[item.answerIndex]! }).locator('visible=true').click();
+  await expect(visibleText(page, 'Correct!')).toBeVisible();
+  await button(page, 'Show transcript').click();
+  await expect(visibleText(page, /¿Qué te pongo\?/)).toBeVisible();
+  await expect(visibleText(page, /It’s three euros fifty/)).toBeVisible();
+});
+
+test('Speak: situations for the level; without the server, a clear message instead of a dead button', async ({ page }) => {
+  await addLearner(page, 'Naveed', 'Japanese', 'JLPT N3');
+  await tab(page, 'Speak').click();
+  await expect(button(page, 'Order at a restaurant')).toBeVisible();
+  await expect(button(page, 'Social issues')).toBeHidden(); // N1 situation
+  await button(page, 'Order at a restaurant').click();
+  await expect(visibleText(page, /waiter at an izakaya/)).toBeVisible();
+  await expect(visibleText(page, /The AI partner needs the server|Start the conversation/)).toBeVisible();
+});
+
+test('Quran: shows its sources and a retry when the text cannot be loaded', async ({ page }) => {
+  await addLearner(page, 'Abbu', 'Quranic Arabic', "Juz' Amma");
+  await tab(page, 'Quran').click();
+  await expect(visibleText(page, /Tanzil Project/)).toBeVisible();
+  await expect(visibleText(page, /Loading surah 114|Could not load this surah|114\./)).toBeVisible();
 });
 
 test('removing the last learner and deleting all data return to the start', async ({ page }) => {

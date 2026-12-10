@@ -17,13 +17,18 @@ export default function Settings() {
   const { state, dispatch } = useStore();
   const current = activeProfile(state);
   const [userId, setUserId] = useState<string | null>(null);
+  const [connection, setConnection] = useState<'connecting' | 'connected' | 'failed'>('connecting');
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (backendConfigured) void ensureSession().then(setUserId);
+    if (!backendConfigured) return;
+    void ensureSession().then((id) => {
+      setUserId(id);
+      setConnection(id ? 'connected' : 'failed');
+    });
   }, []);
 
   async function deleteEverything() {
@@ -95,7 +100,10 @@ export default function Settings() {
       <Card>
         <H2>Account</H2>
         {backendConfigured ? (
-          <Badge label={userId ? 'Signed in (guest account)' : 'Not connected'} tone={userId ? 'success' : 'warning'} />
+          <Badge
+            label={connection === 'connected' ? 'Signed in (guest account)' : connection === 'connecting' ? 'Connecting…' : 'Not connected'}
+            tone={connection === 'connected' ? 'success' : connection === 'connecting' ? 'muted' : 'warning'}
+          />
         ) : (
           <Badge label="Offline build: data stays on this device" tone="warning" />
         )}

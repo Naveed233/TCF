@@ -14,6 +14,7 @@ export const SYNCED_FILES: [from: string, to: string][] = [
   ['content/writing/sets.json', 'writing-sets.json'],
   ['content/speaking/prompts.json', 'speaking-prompts.json'],
   ['content/speaking/examiners.json', 'examiners.json'],
+  ['content/items/co.json', 'co-items.json'],
 ];
 
 export const SYNC_DIR = 'supabase/functions/_shared/synced';

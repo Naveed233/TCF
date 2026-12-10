@@ -1,10 +1,48 @@
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 
-/** Speaks French with the device's voice (Canadian French when available). */
+type VoiceInfo = { identifier: string; name: string; language: string; quality?: string };
+
+/**
+ * Ranks device voices for French: higher-quality engines first ("Enhanced", "Premium",
+ * "Natural", Google's), then Canadian, then European French. Non-French voices are excluded.
+ */
+export function pickFrenchVoice(voices: readonly VoiceInfo[]): string | undefined {
+  const score = (v: VoiceInfo) => {
+    const lang = v.language.toLowerCase().replace('_', '-');
+    if (!lang.startsWith('fr')) return -1;
+    let s = 1;
+    if (/enhanced|premium|natural|neural|google/i.test(`${v.name} ${v.quality ?? ''}`)) s += 4;
+    if (lang === 'fr-ca') s += 2;
+    else if (lang === 'fr-fr') s += 1;
+    return s;
+  };
+  let best: VoiceInfo | undefined;
+  for (const v of voices) if (score(v) > (best ? score(best) : 0)) best = v;
+  return best?.identifier;
+}
+
+// Looked up once. Some browsers never report their voices, so give up after 1.5 s.
+let frenchVoice: string | undefined;
+const voicesReady = Promise.race([
+  Speech.getAvailableVoicesAsync().then((v) => {
+    frenchVoice = pickFrenchVoice(v);
+  }),
+  new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+]).catch(() => undefined);
+void voicesReady;
+
+/** Speaks French with the best French voice on the device (language tag only if none found). */
 export function speakFrench(text: string, onDone?: () => void, rate = 0.95): void {
   Speech.stop().catch(() => undefined);
-  Speech.speak(text, { language: 'fr-CA', rate, onDone, onStopped: onDone, onError: () => onDone?.() });
+  Speech.speak(text, {
+    language: 'fr-CA',
+    ...(frenchVoice ? { voice: frenchVoice } : null),
+    rate,
+    onDone,
+    onStopped: onDone,
+    onError: () => onDone?.(),
+  });
 }
 
 export function stopSpeaking(): void {

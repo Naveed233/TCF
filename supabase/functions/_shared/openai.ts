@@ -47,27 +47,32 @@ export async function openaiStructuredCall<T>(opts: {
     }
     return { data: res.output_parsed as T, model: res.model };
   } catch (err) {
-    if (err instanceof HttpError) throw err;
-    if (err instanceof OpenAI.RateLimitError) {
-      // 429 covers two different problems: no credit on the account, or too many requests.
-      console.error('OpenAI 429', err.code, err.message);
-      if (err.code === 'insufficient_quota') {
-        throw new HttpError(503, 'ai-no-credit', 'The AI account has no credit left. The app owner needs to add credit.');
-      }
-      throw new HttpError(503, 'busy', 'The AI is busy. Please try again in a minute.');
-    }
-    if (err instanceof OpenAI.NotFoundError || err instanceof OpenAI.PermissionDeniedError) {
-      console.error('OpenAI model access error', err.status, err.message);
-      throw new HttpError(503, 'ai-model', 'The AI model is not available for this account. The app owner needs to check the model setting.');
-    }
-    if (err instanceof OpenAI.AuthenticationError) {
-      console.error('OpenAI auth error');
-      throw new HttpError(503, 'ai-not-configured', 'AI feedback is not set up correctly');
-    }
-    if (err instanceof OpenAI.APIError) {
-      console.error('OpenAI API error', err.status, err.message);
-      throw new HttpError(502, 'ai-error', 'The AI service failed. Please try again.');
-    }
-    throw err;
+    throw openaiError(err);
   }
+}
+
+/** Maps an OpenAI SDK error to a clear HttpError; anything else is returned unchanged. */
+export function openaiError(err: unknown): unknown {
+  if (err instanceof HttpError) return err;
+  if (err instanceof OpenAI.RateLimitError) {
+    // 429 covers two different problems: no credit on the account, or too many requests.
+    console.error('OpenAI 429', err.code, err.message);
+    if (err.code === 'insufficient_quota') {
+      return new HttpError(503, 'ai-no-credit', 'The AI account has no credit left. The app owner needs to add credit.');
+    }
+    return new HttpError(503, 'busy', 'The AI is busy. Please try again in a minute.');
+  }
+  if (err instanceof OpenAI.NotFoundError || err instanceof OpenAI.PermissionDeniedError) {
+    console.error('OpenAI model access error', err.status, err.message);
+    return new HttpError(503, 'ai-model', 'The AI model is not available for this account. The app owner needs to check the model setting.');
+  }
+  if (err instanceof OpenAI.AuthenticationError) {
+    console.error('OpenAI auth error');
+    return new HttpError(503, 'ai-not-configured', 'AI feedback is not set up correctly');
+  }
+  if (err instanceof OpenAI.APIError) {
+    console.error('OpenAI API error', err.status, err.message);
+    return new HttpError(502, 'ai-error', 'The AI service failed. Please try again.');
+  }
+  return err;
 }

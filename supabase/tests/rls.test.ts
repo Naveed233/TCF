@@ -242,6 +242,30 @@ describe('global AI cap (take_ai_quota)', () => {
   });
 });
 
+describe('listening audio', () => {
+  it('is a public bucket that users and guests cannot write to', async () => {
+    const bucket = await db.query<{ public: boolean }>(`select public from storage.buckets where id = 'listening-audio'`);
+    assert.equal(bucket.rows[0]?.public, true);
+    await rejects(
+      as('authenticated', A, (q) =>
+        q(`insert into storage.objects (bucket_id, name) values ('listening-audio', 'co-a1-gare/x.wav')`),
+      ),
+      /row-level security/,
+    );
+    await rejects(
+      as('anon', null, (q) => q(`insert into storage.objects (bucket_id, name) values ('listening-audio', 'co-a1-gare/x.wav')`)),
+      /row-level security|permission denied/,
+    );
+  });
+
+  it('counts listening-audio as an AI quota kind', async () => {
+    const r = await as('service_role', null, (q) =>
+      q<{ r: string }>(`select public.take_ai_quota($1, 'listening-audio', 20, 1000) as r`, [B]),
+    );
+    assert.equal(r.rows[0]!.r, 'ok');
+  });
+});
+
 describe('recordings storage', () => {
   it('users can only write and read inside their own folder', async () => {
     await as('authenticated', A, (q) =>

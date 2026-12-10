@@ -1,3 +1,4 @@
+import coItemsJson from './synced/co-items.json' with { type: 'json' };
 import examinersJson from './synced/examiners.json' with { type: 'json' };
 import rubricJson from './synced/rubric.json' with { type: 'json' };
 import promptsJson from './synced/speaking-prompts.json' with { type: 'json' };
@@ -48,3 +49,7 @@ export const TASK_SPECS = taskSpecsJson as unknown as {
 export const WRITING_SETS = (setsJson as unknown as { sets: WritingSet[] }).sets;
 export const SPEAKING_PROMPTS = (promptsJson as unknown as { prompts: SpeakingPrompt[] }).prompts;
 export const EXAMINERS = (examinersJson as unknown as { profiles: ExaminerProfile[] }).profiles;
+
+export type ScriptLine = { voice: 'female' | 'male'; text: string };
+export type ListeningItem = { id: string; script: string; lines: ScriptLine[] };
+export const CO_ITEMS = (coItemsJson as unknown as { items: ListeningItem[] }).items;

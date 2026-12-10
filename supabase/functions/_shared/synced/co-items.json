@@ -1,0 +1,584 @@
+{
+  "items": [
+    {
+      "id": "co-a1-gare",
+      "section": "CO",
+      "cefr": "A1",
+      "targetNclc": 3,
+      "topic": "transport",
+      "script": "Mesdames et messieurs, le train numéro 24 à destination de Québec partira du quai 3 à 10 h 15.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Mesdames et messieurs, le train numéro 24 à destination de Québec partira du quai 3 à 10 h 15."
+        }
+      ],
+      "question": "De quel quai part le train ?",
+      "options": [
+        "Du quai 24",
+        "Du quai 3",
+        "Du quai 10",
+        "Du quai 15"
+      ],
+      "answerIndex": 1,
+      "explanation": "« partira du quai 3 ». 24 is the train number and 10 h 15 is the time.",
+      "glossary": [
+        {
+          "term": "le quai",
+          "meaning": "the platform"
+        },
+        {
+          "term": "à destination de",
+          "meaning": "bound for"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-a1-retard",
+      "section": "CO",
+      "cefr": "A1",
+      "targetNclc": 3,
+      "topic": "vie quotidienne",
+      "script": "Allô, Paul ? C'est Sophie. Je suis en retard, j'arrive dans vingt minutes. D'accord, je t'attends au café.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Allô, Paul ? C'est Sophie. Je suis en retard, j'arrive dans vingt minutes."
+        },
+        {
+          "voice": "male",
+          "text": "D'accord, je t'attends au café."
+        }
+      ],
+      "question": "Quand Sophie arrive-t-elle ?",
+      "options": [
+        "Dans vingt minutes",
+        "Dans deux minutes",
+        "Dans une heure",
+        "Tout de suite"
+      ],
+      "answerIndex": 0,
+      "explanation": "« j'arrive dans vingt minutes ». « vingt » is 20; don't confuse it with « deux » (2).",
+      "glossary": [
+        {
+          "term": "en retard",
+          "meaning": "late"
+        },
+        {
+          "term": "attendre",
+          "meaning": "to wait"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-a2-pharmacie",
+      "section": "CO",
+      "cefr": "A2",
+      "targetNclc": 4,
+      "topic": "santé",
+      "script": "Bonjour, j'ai mal à la gorge depuis deux jours. Vous avez de la fièvre ? Non, pas de fièvre. Alors prenez ces pastilles trois fois par jour, et revenez si ça ne va pas mieux dans cinq jours.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Bonjour, j'ai mal à la gorge depuis deux jours."
+        },
+        {
+          "voice": "male",
+          "text": "Vous avez de la fièvre ?"
+        },
+        {
+          "voice": "female",
+          "text": "Non, pas de fièvre."
+        },
+        {
+          "voice": "male",
+          "text": "Alors prenez ces pastilles trois fois par jour, et revenez si ça ne va pas mieux dans cinq jours."
+        }
+      ],
+      "question": "Combien de fois par jour faut-il prendre les pastilles ?",
+      "options": [
+        "Deux fois",
+        "Cinq fois",
+        "Une fois",
+        "Trois fois"
+      ],
+      "answerIndex": 3,
+      "explanation": "« trois fois par jour ». Two is the number of days with a sore throat; five is when to come back.",
+      "glossary": [
+        {
+          "term": "avoir mal à la gorge",
+          "meaning": "to have a sore throat"
+        },
+        {
+          "term": "une pastille",
+          "meaning": "a lozenge"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-a2-meteo",
+      "section": "CO",
+      "cefr": "A2",
+      "targetNclc": 4,
+      "topic": "météo",
+      "script": "Demain, à Montréal, le matin sera ensoleillé mais froid, avec moins dix degrés. De la neige est attendue en fin d'après-midi.",
+      "lines": [
+        {
+          "voice": "male",
+          "text": "Demain, à Montréal, le matin sera ensoleillé mais froid, avec moins dix degrés. De la neige est attendue en fin d'après-midi."
+        }
+      ],
+      "question": "Quel temps fera-t-il en fin d'après-midi ?",
+      "options": [
+        "Il fera soleil",
+        "Il pleuvra",
+        "Il neigera",
+        "Il fera chaud"
+      ],
+      "answerIndex": 2,
+      "explanation": "« De la neige est attendue en fin d'après-midi ». The sun is for the morning.",
+      "glossary": [
+        {
+          "term": "ensoleillé",
+          "meaning": "sunny"
+        },
+        {
+          "term": "attendu",
+          "meaning": "expected"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-b1-magasin",
+      "section": "CO",
+      "cefr": "B1",
+      "targetNclc": 5,
+      "topic": "commerces",
+      "script": "Chers clients, notre magasin fermera exceptionnellement à 18 heures ce soir en raison d'un inventaire. Les caisses fermeront dix minutes plus tôt. Nous serons heureux de vous accueillir demain dès 9 heures.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Chers clients, notre magasin fermera exceptionnellement à 18 heures ce soir en raison d'un inventaire. Les caisses fermeront dix minutes plus tôt. Nous serons heureux de vous accueillir demain dès 9 heures."
+        }
+      ],
+      "question": "À quelle heure les caisses ferment-elles ce soir ?",
+      "options": [
+        "À 18 h",
+        "À 17 h 50",
+        "À 18 h 10",
+        "À 9 h"
+      ],
+      "answerIndex": 1,
+      "explanation": "The store closes at 18 h and the tills « dix minutes plus tôt », ten minutes earlier: 17 h 50.",
+      "glossary": [
+        {
+          "term": "exceptionnellement",
+          "meaning": "for once, unusually"
+        },
+        {
+          "term": "la caisse",
+          "meaning": "the checkout"
+        },
+        {
+          "term": "plus tôt",
+          "meaning": "earlier"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-b1-entrevue",
+      "section": "CO",
+      "cefr": "B1",
+      "targetNclc": 5,
+      "topic": "travail",
+      "script": "Vous avez déjà travaillé dans la restauration ? Oui, j'ai été serveur pendant trois ans à Lyon, puis j'ai géré une petite équipe dans un café. Et pourquoi voulez-vous travailler chez nous ? Parce que votre restaurant propose des produits locaux, et c'est quelque chose qui me tient à cœur.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Vous avez déjà travaillé dans la restauration ?"
+        },
+        {
+          "voice": "male",
+          "text": "Oui, j'ai été serveur pendant trois ans à Lyon, puis j'ai géré une petite équipe dans un café."
+        },
+        {
+          "voice": "female",
+          "text": "Et pourquoi voulez-vous travailler chez nous ?"
+        },
+        {
+          "voice": "male",
+          "text": "Parce que votre restaurant propose des produits locaux, et c'est quelque chose qui me tient à cœur."
+        }
+      ],
+      "question": "Pourquoi le candidat veut-il travailler dans ce restaurant ?",
+      "options": [
+        "Parce que le restaurant utilise des produits locaux",
+        "Parce qu'il veut gérer une grande équipe",
+        "Parce que le restaurant est près de chez lui",
+        "Parce qu'il a déjà travaillé dans ce restaurant"
+      ],
+      "answerIndex": 0,
+      "explanation": "« votre restaurant propose des produits locaux, et c'est quelque chose qui me tient à cœur »: local products matter to him.",
+      "glossary": [
+        {
+          "term": "la restauration",
+          "meaning": "the restaurant industry"
+        },
+        {
+          "term": "tenir à cœur",
+          "meaning": "to matter a lot to someone"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-b1-velos",
+      "section": "CO",
+      "cefr": "B1",
+      "targetNclc": 6,
+      "topic": "transport",
+      "script": "La Ville lance aujourd'hui son service de vélos en libre-service. Les vélos sont disponibles dans une cinquantaine de stations. Les trente premières minutes sont gratuites ; ensuite, il faut payer un dollar par quart d'heure. Le service fonctionnera jusqu'à la fin octobre.",
+      "lines": [
+        {
+          "voice": "male",
+          "text": "La Ville lance aujourd'hui son service de vélos en libre-service. Les vélos sont disponibles dans une cinquantaine de stations. Les trente premières minutes sont gratuites ; ensuite, il faut payer un dollar par quart d'heure. Le service fonctionnera jusqu'à la fin octobre."
+        }
+      ],
+      "question": "Combien coûte un trajet de quarante-cinq minutes ?",
+      "options": [
+        "Deux dollars",
+        "Trois dollars",
+        "Rien, c'est gratuit",
+        "Un dollar"
+      ],
+      "answerIndex": 3,
+      "explanation": "The first 30 minutes are free; the remaining 15 minutes are one « quart d'heure » at one dollar.",
+      "glossary": [
+        {
+          "term": "en libre-service",
+          "meaning": "self-service"
+        },
+        {
+          "term": "un quart d'heure",
+          "meaning": "a quarter of an hour"
+        },
+        {
+          "term": "une cinquantaine",
+          "meaning": "about fifty"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-b2-telephones",
+      "section": "CO",
+      "cefr": "B2",
+      "targetNclc": 7,
+      "topic": "éducation",
+      "script": "Dans cette école secondaire, les téléphones sont interdits en classe depuis septembre. Après trois mois, la directrice dresse un bilan positif : les élèves sont plus attentifs et les conflits liés aux réseaux sociaux ont diminué. Certains parents restent toutefois sceptiques ; ils craignent de ne plus pouvoir joindre leurs enfants en cas d'urgence.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Dans cette école secondaire, les téléphones sont interdits en classe depuis septembre. Après trois mois, la directrice dresse un bilan positif : les élèves sont plus attentifs et les conflits liés aux réseaux sociaux ont diminué. Certains parents restent toutefois sceptiques ; ils craignent de ne plus pouvoir joindre leurs enfants en cas d'urgence."
+        }
+      ],
+      "question": "Quelle inquiétude certains parents expriment-ils ?",
+      "options": [
+        "Ils pensent que les élèves sont moins attentifs",
+        "Ils trouvent que les conflits ont augmenté",
+        "Ils ont peur de ne pas pouvoir contacter leurs enfants en cas de problème",
+        "Ils veulent interdire les téléphones à la maison"
+      ],
+      "answerIndex": 2,
+      "explanation": "« ils craignent de ne plus pouvoir joindre leurs enfants en cas d'urgence ». « toutefois » introduces their reservation.",
+      "glossary": [
+        {
+          "term": "dresser un bilan",
+          "meaning": "to take stock"
+        },
+        {
+          "term": "toutefois",
+          "meaning": "however"
+        },
+        {
+          "term": "joindre",
+          "meaning": "to reach (by phone)"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-b2-loyers",
+      "section": "CO",
+      "cefr": "B2",
+      "targetNclc": 7,
+      "topic": "logement",
+      "script": "Le gouvernement devrait plafonner les loyers, c'est la seule façon de protéger les locataires. Je comprends l'idée, mais l'expérience montre que si les propriétaires gagnent moins, ils entretiennent moins leurs logements, et certains arrêtent même de louer. Alors que proposez-vous ? Construire davantage de logements sociaux : c'est plus long, mais plus efficace.",
+      "lines": [
+        {
+          "voice": "male",
+          "text": "Le gouvernement devrait plafonner les loyers, c'est la seule façon de protéger les locataires."
+        },
+        {
+          "voice": "female",
+          "text": "Je comprends l'idée, mais l'expérience montre que si les propriétaires gagnent moins, ils entretiennent moins leurs logements, et certains arrêtent même de louer."
+        },
+        {
+          "voice": "male",
+          "text": "Alors que proposez-vous ?"
+        },
+        {
+          "voice": "female",
+          "text": "Construire davantage de logements sociaux : c'est plus long, mais plus efficace."
+        }
+      ],
+      "question": "Que propose le deuxième intervenant ?",
+      "options": [
+        "Plafonner les loyers rapidement",
+        "Construire plus de logements sociaux",
+        "Aider les propriétaires à entretenir leurs logements",
+        "Interdire aux propriétaires d'arrêter de louer"
+      ],
+      "answerIndex": 1,
+      "explanation": "Asked what he proposes, he answers « Construire davantage de logements sociaux ». Rent caps are the first speaker's idea.",
+      "glossary": [
+        {
+          "term": "plafonner",
+          "meaning": "to cap"
+        },
+        {
+          "term": "entretenir",
+          "meaning": "to maintain"
+        },
+        {
+          "term": "davantage",
+          "meaning": "more"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-b2-adolescents",
+      "section": "CO",
+      "cefr": "B2",
+      "targetNclc": 8,
+      "topic": "santé",
+      "script": "On pense souvent que les adolescents se couchent tard par manque de discipline. En réalité, à la puberté, l'horloge biologique se décale naturellement : le corps produit la mélatonine, l'hormone du sommeil, environ deux heures plus tard que chez l'enfant. C'est pourquoi plusieurs chercheurs plaident pour que les cours commencent plus tard le matin.",
+      "lines": [
+        {
+          "voice": "male",
+          "text": "On pense souvent que les adolescents se couchent tard par manque de discipline. En réalité, à la puberté, l'horloge biologique se décale naturellement : le corps produit la mélatonine, l'hormone du sommeil, environ deux heures plus tard que chez l'enfant. C'est pourquoi plusieurs chercheurs plaident pour que les cours commencent plus tard le matin."
+        }
+      ],
+      "question": "Pourquoi certains chercheurs veulent-ils que les cours commencent plus tard ?",
+      "options": [
+        "Parce que l'horloge biologique des adolescents est naturellement décalée",
+        "Parce que les adolescents manquent de discipline",
+        "Parce que les adolescents ne produisent pas de mélatonine",
+        "Parce que les enfants dorment deux heures de plus"
+      ],
+      "answerIndex": 0,
+      "explanation": "« En réalité » corrects the common belief: teenagers' body clock shifts naturally, so researchers « plaident pour » later start times.",
+      "glossary": [
+        {
+          "term": "se décaler",
+          "meaning": "to shift"
+        },
+        {
+          "term": "plaider pour",
+          "meaning": "to argue for"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-c1-rebond",
+      "section": "CO",
+      "cefr": "C1",
+      "targetNclc": 9,
+      "topic": "économie",
+      "script": "Ce qu'on appelle l'effet rebond est bien connu des économistes : lorsqu'une technologie permet de consommer moins d'énergie, les économies réalisées sont souvent en partie annulées, parce qu'on utilise davantage cette technologie. Une voiture plus économe, par exemple, peut inciter son propriétaire à rouler plus souvent et plus loin.",
+      "lines": [
+        {
+          "voice": "female",
+          "text": "Ce qu'on appelle l'effet rebond est bien connu des économistes : lorsqu'une technologie permet de consommer moins d'énergie, les économies réalisées sont souvent en partie annulées, parce qu'on utilise davantage cette technologie. Une voiture plus économe, par exemple, peut inciter son propriétaire à rouler plus souvent et plus loin."
+        }
+      ],
+      "question": "Qu'est-ce que l'« effet rebond » ?",
+      "options": [
+        "Une baisse du prix de l'énergie après une crise",
+        "Le remplacement rapide des anciennes technologies",
+        "Une augmentation des ventes de voitures électriques",
+        "Une hausse de l'utilisation qui réduit les économies d'énergie attendues"
+      ],
+      "answerIndex": 3,
+      "explanation": "Savings are « en partie annulées, parce qu'on utilise davantage cette technologie »: using it more cancels part of the expected savings.",
+      "glossary": [
+        {
+          "term": "les économies",
+          "meaning": "savings"
+        },
+        {
+          "term": "annuler",
+          "meaning": "to cancel out"
+        },
+        {
+          "term": "inciter à",
+          "meaning": "to encourage to"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    },
+    {
+      "id": "co-c2-ennui",
+      "section": "CO",
+      "cefr": "C2",
+      "targetNclc": 10,
+      "topic": "société",
+      "script": "On aurait tort de voir dans l'ennui un simple vide à combler. Plusieurs psychologues y voient au contraire un signal utile : il nous indique que l'activité en cours ne répond plus à nos besoins. En le fuyant systématiquement, grâce aux écrans notamment, nous nous privons peut-être de l'occasion de nous demander ce qui nous importe vraiment.",
+      "lines": [
+        {
+          "voice": "male",
+          "text": "On aurait tort de voir dans l'ennui un simple vide à combler. Plusieurs psychologues y voient au contraire un signal utile : il nous indique que l'activité en cours ne répond plus à nos besoins. En le fuyant systématiquement, grâce aux écrans notamment, nous nous privons peut-être de l'occasion de nous demander ce qui nous importe vraiment."
+        }
+      ],
+      "question": "Quelle idée l'intervenant défend-il ?",
+      "options": [
+        "Il faut toujours occuper son temps libre",
+        "Les écrans sont le meilleur remède contre l'ennui",
+        "L'ennui peut nous aider à réfléchir à ce qui compte pour nous",
+        "L'ennui est un trouble psychologique à soigner"
+      ],
+      "answerIndex": 2,
+      "explanation": "Boredom is « un signal utile », and avoiding it deprives us of the chance to ask what really matters to us.",
+      "glossary": [
+        {
+          "term": "avoir tort",
+          "meaning": "to be wrong"
+        },
+        {
+          "term": "combler",
+          "meaning": "to fill"
+        },
+        {
+          "term": "se priver de",
+          "meaning": "to deprive oneself of"
+        }
+      ],
+      "provenance": {
+        "source": "ai-drafted",
+        "model": "claude-opus-5-5",
+        "createdAt": "2026-12-09",
+        "license": "original",
+        "attribution": null,
+        "status": "draft",
+        "reviewedBy": null,
+        "reviewedAt": null
+      }
+    }
+  ]
+}

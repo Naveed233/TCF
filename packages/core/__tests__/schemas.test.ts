@@ -43,6 +43,35 @@ describe('McqItemSchema', () => {
   });
 });
 
+const coItem = {
+  ...item,
+  id: 'co-test-1',
+  section: 'CO',
+  passage: undefined,
+  script: "Allô, Paul ? C'est Sophie. D'accord, je t'attends.",
+  lines: [
+    { voice: 'female', text: "Allô, Paul ? C'est Sophie." },
+    { voice: 'male', text: "D'accord, je t'attends." },
+  ],
+};
+
+describe('McqItemSchema: listening speaker lines', () => {
+  it('accepts lines that join to the script', () => {
+    expect(McqItemSchema.safeParse(coItem).success).toBe(true);
+  });
+  it.each([
+    ['CO without lines', { lines: undefined }],
+    ['lines that change a word', { lines: [{ voice: 'female', text: "Allô, Paul ? C'est Marie." }, coItem.lines[1]] }],
+    ['lines that drop a turn', { lines: [coItem.lines[0]] }],
+    ['an unknown voice', { lines: [{ voice: 'robot', text: coItem.script }] }],
+  ])('rejects %s', (_name, patch) => {
+    expect(McqItemSchema.safeParse({ ...coItem, ...patch }).success).toBe(false);
+  });
+  it('rejects speaker lines on a reading item', () => {
+    expect(McqItemSchema.safeParse({ ...item, lines: coItem.lines }).success).toBe(false);
+  });
+});
+
 describe('ProvenanceSchema', () => {
   it('rejects licences outside the allowlist', () => {
     expect(ProvenanceSchema.safeParse({ ...provenance, license: 'CC-BY-NC' }).success).toBe(false);

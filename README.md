@@ -46,7 +46,7 @@ npx supabase db push --remote
 Then add the secret `OPENAI_API_KEY` in Dashboard → Edge Functions → Secrets (optional: `OPENAI_MODEL`, default `gpt-6.2-sol`).
 Optional `AI_GLOBAL_DAILY_LIMIT`: AI calls per day for all users together (default 500; `0` turns AI off).
 ```bash
-npx supabase functions deploy grade-writing grade-speaking examiner-turn delete-account
+npx supabase functions deploy grade-writing grade-speaking examiner-turn delete-account listening-audio
 ```
 3. Copy `.env.example` to `.env.local`, add the publishable key (Dashboard → Project Settings → API keys), restart `npm run web`.
 

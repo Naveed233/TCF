@@ -5,6 +5,8 @@ export const DAILY_LIMITS = {
   'grade-writing': 10,
   'grade-speaking': 6,
   'examiner-turn': 150,
+  /** Only cache misses count: each listening item is generated once, for everyone. */
+  'listening-audio': 20,
 } as const;
 
 export type QuotaKind = keyof typeof DAILY_LIMITS;

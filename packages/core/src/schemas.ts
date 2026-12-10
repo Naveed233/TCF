@@ -40,6 +40,11 @@ export type Provenance = z.infer<typeof ProvenanceSchema>;
 
 const GlossEntry = z.object({ term: z.string().min(1), meaning: z.string().min(1) });
 
+/** One speaker turn of a listening script, for multi-voice audio. */
+const ScriptLine = z.object({ voice: z.enum(['female', 'male']), text: z.string().min(1) });
+
+const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
+
 export const McqItemSchema = z
   .object({
     id: z.string().regex(/^(ce|co)-[a-z0-9-]+$/),
@@ -49,6 +54,8 @@ export const McqItemSchema = z
     topic: z.string().min(1),
     passage: z.string().min(1).optional(),
     script: z.string().min(1).optional(),
+    /** Speaker turns; joined with spaces they must equal the script exactly. */
+    lines: z.array(ScriptLine).min(1).optional(),
     question: z.string().min(1),
     options: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1), z.string().min(1)]),
     answerIndex: z.number().int().min(0).max(3),
@@ -60,6 +67,11 @@ export const McqItemSchema = z
     if (item.section === 'CE' && !item.passage) ctx.addIssue({ code: 'custom', message: 'CE item needs a passage' });
     if (item.section === 'CO' && !item.script) ctx.addIssue({ code: 'custom', message: 'CO item needs a script' });
     if (item.section === 'CE' && item.script) ctx.addIssue({ code: 'custom', message: 'CE item must not have a script' });
+    if (item.section === 'CO' && !item.lines) ctx.addIssue({ code: 'custom', message: 'CO item needs speaker lines' });
+    if (item.section === 'CE' && item.lines) ctx.addIssue({ code: 'custom', message: 'CE item must not have speaker lines' });
+    if (item.script && item.lines && squash(item.lines.map((l) => l.text).join(' ')) !== squash(item.script)) {
+      ctx.addIssue({ code: 'custom', message: 'speaker lines must match the script word for word' });
+    }
     if (item.section === 'CO' && item.passage) ctx.addIssue({ code: 'custom', message: 'CO item must not have a passage' });
     if (!item.id.startsWith(item.section.toLowerCase() + '-')) {
       ctx.addIssue({ code: 'custom', message: 'id prefix must match section' });

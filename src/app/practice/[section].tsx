@@ -7,6 +7,7 @@ import { itemsFor, newReviewCard, PRACTICE_LEVELS } from '@core/index';
 import { Coco } from '@/components/coco';
 import { PersonSimpleWalk, Play, Translate } from '@/components/icons';
 import { Badge, Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Small, UNREVIEWED_NOTE } from '@/components/ui';
+import { useListeningAudio } from '@/lib/audio';
 import { syncInsert } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import { speakFrench, stopSpeaking } from '@/lib/speech';
@@ -28,10 +29,14 @@ export default function PracticeSet() {
   const [showTranscript, setShowTranscript] = useState(false);
   const [plays, setPlays] = useState(0);
 
+  const current = items[Math.min(index, items.length - 1)];
+  const audio = useListeningAudio(section === 'CO' && current ? current.id : null);
+
   useEffect(() => () => stopSpeaking(), []);
 
   function goTo(i: number) {
     stopSpeaking();
+    audio.stop();
     setShowGloss(false);
     setShowTranscript(false);
     setPlays(0);
@@ -51,6 +56,13 @@ export default function PracticeSet() {
   const answered = chosen !== undefined;
   const done = Object.keys(answers).length === items.length;
   const correctCount = items.filter((i) => answers[i.id] === i.answerIndex).length;
+
+  /** Natural recording when it is ready; otherwise the device's own voice. */
+  function listen(rate: number) {
+    setPlays((p) => p + 1);
+    if (audio.state === 'ready') audio.play(rate);
+    else speakFrench(item.script ?? '', undefined, rate < 1 ? 0.7 : 0.95);
+  }
 
   function choose(optionIndex: number) {
     if (answered) return;
@@ -126,21 +138,22 @@ export default function PracticeSet() {
               <Button skill={skill}
                 label={plays === 0 ? 'Listen' : 'Listen again'}
                 icon={Play}
-                onPress={() => {
-                  setPlays((p) => p + 1);
-                  speakFrench(item.script ?? '');
-                }}
+                loading={audio.state === 'loading'}
+                onPress={() => listen(1)}
               />
               <Button skill={skill}
                 label="Slower"
                 icon={PersonSimpleWalk}
                 variant="ghost"
-                onPress={() => {
-                  setPlays((p) => p + 1);
-                  speakFrench(item.script ?? '', undefined, 0.7);
-                }}
+                disabled={audio.state === 'loading'}
+                onPress={() => listen(0.75)}
               />
             </Row>
+            {audio.state === 'loading' ? <Small>Preparing the recording…</Small> : null}
+            {audio.state === 'ready' ? <Small>Natural voices, AI-generated.</Small> : null}
+            {audio.state === 'failed' ? (
+              <Small>Natural voice unavailable ({audio.error}). Using the voice built into your device instead.</Small>
+            ) : null}
             <Small>In the real test you hear each recording once. Try to answer after one listen.</Small>
             {answered ? (
               <Chip skill={skill} label={showTranscript ? 'Hide transcript' : 'Show transcript'} selected={showTranscript} onPress={() => setShowTranscript((v) => !v)} />

@@ -2,24 +2,36 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { COURSES, type CourseId, type CourseSkill } from '@core/index';
 
-import { BookOpen, Books, ChatsCircle, GraduationCap, Headphones, type IconComponent } from '@/components/icons';
+import { BookOpen, Books, ChatsCircle, GraduationCap, HandsPraying, Headphones, Scroll, type IconComponent } from '@/components/icons';
 import { courseColors, font, radius, weight } from '@/lib/theme';
 
-export const SKILL_LABEL: Record<CourseSkill, string> = { lessons: 'Learn', speaking: 'Speak', listening: 'Listen', reading: 'Read', quran: 'Quran' };
+export const SKILL_LABEL: Record<CourseSkill, string> = {
+  lessons: 'Learn',
+  speaking: 'Speak',
+  listening: 'Listen',
+  reading: 'Read',
+  quran: 'Quran',
+  duas: 'Duas',
+  hadith: 'Hadith',
+};
 export const SKILL_ICON: Record<CourseSkill, IconComponent> = {
   lessons: GraduationCap,
   speaking: ChatsCircle,
   listening: Headphones,
   reading: BookOpen,
   quran: Books,
+  duas: HandsPraying,
+  hadith: Scroll,
 };
 /** Tab route for each skill. */
-export const SKILL_ROUTE: Record<CourseSkill, '/learn' | '/speak' | '/listen' | '/read' | '/quran'> = {
+export const SKILL_ROUTE: Record<CourseSkill, '/learn' | '/speak' | '/listen' | '/read' | '/quran' | '/duas' | '/hadith'> = {
   lessons: '/learn',
   speaking: '/speak',
   listening: '/listen',
   reading: '/read',
   quran: '/quran',
+  duas: '/duas',
+  hadith: '/hadith',
 };
 
 /** Square tile with the course's native name initial, in the course colour. */

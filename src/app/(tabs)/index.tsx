@@ -82,6 +82,11 @@ export default function Home() {
 
 /** "3 of 6 done" for skills with practice items at this level; null for the others. */
 function progressLine(skill: CourseSkill, profile: Profile, done: Map<string, { correct: boolean }>): string | null {
+  if (skill === 'hadith' || skill === 'duas') {
+    const prefix = skill === 'hadith' ? 'hadith:' : 'duas-hadith:';
+    const opened = [...done.keys()].filter((k) => k.startsWith(prefix)).length;
+    return opened ? `${opened} opened` : null;
+  }
   let ids: string[] = [];
   if (skill === 'lessons') ids = STARTER_LESSONS.map((l) => l.id);
   if (skill === 'listening' && profile.courseId !== 'ar-quran') ids = listeningFor(profile.courseId, profile.levelId).map((i) => i.id);

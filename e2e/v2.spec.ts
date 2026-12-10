@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { expect, test } from '@playwright/test';
 
 import { LISTENING } from '../packages/core/src/listening';
@@ -34,14 +37,13 @@ test('learners on one device each keep their own course; switching changes Home 
   await expect(tab(page, 'Read')).toBeVisible();
 });
 
-test('the Quran course reads right to left and has Quran and Listen, no Speak', async ({ page }) => {
-  await addLearner(page, 'Abbu', 'Quranic Arabic', "Juz' Amma");
+test('the Quran & Sunnah course reads right to left and has Quran, Duas and Hadith tabs only', async ({ page }) => {
+  await addLearner(page, 'Abbu', 'Quran & Sunnah', "Juz' Amma");
   const greeting = visibleText(page, 'السَّلَامُ عَلَيْكُمْ');
   await expect(greeting).toBeVisible();
   await expect(greeting).toHaveCSS('direction', 'rtl');
-  await expect(tab(page, 'Quran')).toBeVisible();
-  await expect(tab(page, 'Listen')).toBeVisible();
-  await expect(tab(page, 'Speak')).toHaveCount(0);
+  for (const name of ['Quran', 'Duas', 'Hadith']) await expect(tab(page, name)).toBeVisible();
+  for (const name of ['Speak', 'Listen', 'Read', 'Learn']) await expect(tab(page, name)).toHaveCount(0);
 });
 
 test('the level choice survives a reload', async ({ page }) => {
@@ -167,11 +169,58 @@ test('Speak: situations for the level; without the server, a clear message inste
   await expect(visibleText(page, /The AI partner needs the server|Start the conversation/)).toBeVisible();
 });
 
-test('Quran: shows its sources and a retry when the text cannot be loaded', async ({ page }) => {
-  await addLearner(page, 'Abbu', 'Quranic Arabic', "Juz' Amma");
+test('Quran: the bundled text and Saheeh International translation load, with translator notes on request', async ({ page }) => {
+  const ikhlas = JSON.parse(readFileSync(join(__dirname, '../public/quran/112.json'), 'utf8')) as { verses: { ar: string; en: string; notes?: string }[] };
+  await addLearner(page, 'Abbu', 'Quran & Sunnah', "Juz' Amma");
   await tab(page, 'Quran').click();
   await expect(visibleText(page, /Tanzil Project/)).toBeVisible();
-  await expect(visibleText(page, /Loading surah 114|Could not load this surah|114\./)).toBeVisible();
+  await button(page, /^112 · /).click();
+  await expect(visibleText(page, ikhlas.verses[1]!.ar)).toBeVisible();
+  await expect(visibleText(page, ikhlas.verses[1]!.en)).toBeVisible();
+  const note = ikhlas.verses[0]!.notes!;
+  await expect(visibleText(page, note)).toBeHidden();
+  await button(page, "Translator's notes").click();
+  await expect(visibleText(page, note)).toBeVisible();
+});
+
+test('Quran: a surah that cannot be loaded shows a retry that works', async ({ page }) => {
+  await addLearner(page, 'Abbu', 'Quran & Sunnah', "Juz' Amma");
+  await page.route('**/quran/113.json', (route) => route.abort());
+  await tab(page, 'Quran').click();
+  await button(page, /^113 · /).click();
+  await expect(visibleText(page, 'Could not load this surah. Check your connection and try again.')).toBeVisible();
+  await page.unroute('**/quran/113.json');
+  await button(page, 'Try again').click();
+  await expect(visibleText(page, /113\. Al-Falaq/)).toBeVisible();
+});
+
+test('Hadith: open a hadith to read its text, explanation and source; it counts as opened', async ({ page }) => {
+  const set = JSON.parse(readFileSync(join(__dirname, '../public/data/hadith.json'), 'utf8')) as {
+    order: string[];
+    items: Record<string, { title: string; hadeeth: string; explanation: string }>;
+  };
+  const first = set.items[set.order[0]!]!;
+  await addLearner(page, 'Ammi', 'Quran & Sunnah', "Juz' Amma");
+  await tab(page, 'Hadith').click();
+  await expect(visibleText(page, `0 of ${set.order.length} opened`)).toBeVisible();
+  await page.getByRole('button', { name: first.title, exact: true }).locator('visible=true').click();
+  await expect(visibleText(page, first.hadeeth)).toBeVisible();
+  await expect(visibleText(page, first.explanation)).toBeVisible();
+  await expect(visibleText(page, `Source: HadeethEnc.com, hadith ${set.order[0]}`)).toBeVisible();
+  await expect(visibleText(page, `1 of ${set.order.length} opened`)).toBeVisible();
+  await tab(page, 'Home').click();
+  await expect(visibleText(page, '1 opened')).toBeVisible();
+});
+
+test('Duas: Quranic duas show their verses; Sunnah duas come from HadeethEnc', async ({ page }) => {
+  await addLearner(page, 'Ammi', 'Quran & Sunnah', "Juz' Amma");
+  await tab(page, 'Duas').click();
+  await page.getByRole('button', { name: 'Guidance to the straight path', exact: true }).locator('visible=true').click();
+  await expect(visibleText(page, /Guide us to the straight path/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play verse 1:6' }).locator('visible=true')).toBeVisible();
+  await page.getByRole('tab', { name: 'From the Sunnah' }).locator('visible=true').click();
+  await expect(button(page, /^Morning and Evening Dhikr \(\d+\)$/)).toBeVisible();
+  await expect(visibleText(page, /From HadeethEnc\.com/)).toBeVisible();
 });
 
 test('removing the last learner and deleting all data return to the start', async ({ page }) => {

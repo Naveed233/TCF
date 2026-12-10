@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COURSES, type CourseSkill } from '@core/index';
 
-import { BookOpen, Books, ChatsCircle, GearSix, GraduationCap, Headphones, House, type IconComponent } from '@/components/icons';
+import { BookOpen, Books, ChatsCircle, GearSix, GraduationCap, HandsPraying, Headphones, House, Scroll, type IconComponent } from '@/components/icons';
 import { Logo } from '@/components/logo';
 import { activeProfile } from '@/lib/state';
 import { useStore } from '@/lib/store';
@@ -76,6 +76,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="listen" options={{ ...tab('Listen', Headphones, tint.text, tint.soft, wide), ...shown('listening') }} />
       <Tabs.Screen name="read" options={{ ...tab('Read', BookOpen, tint.text, tint.soft, wide), ...shown('reading') }} />
       <Tabs.Screen name="quran" options={{ ...tab('Quran', Books, tint.text, tint.soft, wide), ...shown('quran') }} />
+      <Tabs.Screen name="duas" options={{ ...tab('Duas', HandsPraying, tint.text, tint.soft, wide), ...shown('duas') }} />
+      <Tabs.Screen name="hadith" options={{ ...tab('Hadith', Scroll, tint.text, tint.soft, wide), ...shown('hadith') }} />
     </Tabs>
   );
 }

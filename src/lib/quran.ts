@@ -1,21 +1,23 @@
 /**
- * V2 Quran reader data. Text, translation and recitation are fetched at runtime from
- * Al Quran Cloud (alquran.cloud), which serves the Tanzil Uthmani text, the Saheeh
- * International translation and Mishary Alafasy's recitation. Word-by-word meanings come
- * from Quran.com's public API. Nothing here generates or edits Quran text: it is shown
- * exactly as received, and a response that does not match the expected shape is rejected.
+ * V2 Quran reader data. The text (Tanzil Uthmani) and the translation (Saheeh International,
+ * QuranEnc v1.1.2) ship with the app in public/quran, built by scripts/build-quran-data.ts from
+ * checksummed, unchanged snapshots. Recitation (Mishary Alafasy) streams from cdn.islamic.network
+ * and word-by-word meanings come from Quran.com's public API. Nothing here generates or edits Quran
+ * text: it is shown exactly as stored, and a file that does not match the expected shape is rejected.
  */
+import { Platform } from 'react-native';
 import { z } from 'zod';
 
 export const QURAN_SOURCES = {
-  text: 'Quran text: Tanzil Project (tanzil.net), Uthmani script, unmodified',
-  translation: 'English translation: Saheeh International',
-  recitation: 'Recitation: Mishary Rashid Alafasy',
-  via: 'Delivered by Al Quran Cloud (alquran.cloud); word-by-word meanings from Quran.com',
+  text: 'Quran text: Tanzil Project (tanzil.net), Uthmani script, unmodified (CC BY 3.0)',
+  translation: 'English translation: Saheeh International, published by QuranEnc.com (english_saheeh v1.1.2), unmodified',
+  recitation: 'Recitation: Mishary Rashid Alafasy (cdn.islamic.network)',
+  via: 'Text and translation from unchanged snapshots in github.com/risan/quran-json; word-by-word meanings from Quran.com',
 } as const;
 
-const API = 'https://api.alquran.cloud/v1';
-const EDITIONS = ['quran-uthmani', 'en.sahih', 'ar.alafasy'] as const;
+/** The same site in the browser; the deployed site from a native build. */
+const BASE = Platform.OS === 'web' ? '' : 'https://maqbool-language.vercel.app';
+const AUDIO = 'https://cdn.islamic.network/quran/audio/128/ar.alafasy';
 
 /** Juz' Amma: surahs 78 to 114. */
 export const JUZ_AMMA = Array.from({ length: 37 }, (_, i) => 78 + i);
@@ -30,36 +32,33 @@ const SurahMetaSchema = z.object({
 });
 export type SurahMeta = z.infer<typeof SurahMetaSchema>;
 
-const SurahListResponse = z.object({ code: z.literal(200), data: z.array(SurahMetaSchema).length(114) });
+const IndexFile = z.object({ chapters: z.array(SurahMetaSchema).length(114) });
+const SurahFile = z.object({
+  number: z.number().int().min(1).max(114),
+  verses: z.array(z.object({ n: z.number().int().min(1), ar: z.string().min(1), en: z.string().min(1), notes: z.string().optional() })).min(1),
+});
 
-const EditionAyah = z.object({ numberInSurah: z.number().int().min(1), text: z.string(), audio: z.string().url().optional() });
-const EditionSurah = SurahMetaSchema.extend({ edition: z.object({ identifier: z.string() }), ayahs: z.array(EditionAyah).min(1) });
-const SurahResponse = z.object({ code: z.literal(200), data: z.array(EditionSurah).length(EDITIONS.length) });
-
-export type Ayah = { number: number; arabic: string; english: string; audio: string | null };
+export type Ayah = { number: number; arabic: string; english: string; notes: string | null; audio: string };
 export type Surah = { meta: SurahMeta; ayahs: Ayah[] };
 
-/** Joins the three editions verse by verse. Throws if they disagree on the verses. */
-export function combineEditions(raw: unknown): Surah {
-  const parsed = SurahResponse.parse(raw);
-  const by = (id: string) => {
-    const e = parsed.data.find((d) => d.edition.identifier === id);
-    if (!e) throw new Error(`Missing edition ${id}`);
-    return e;
-  };
-  const arabic = by('quran-uthmani');
-  const english = by('en.sahih');
-  const audio = by('ar.alafasy');
-  const count = arabic.ayahs.length;
-  if (count !== arabic.numberOfAyahs || english.ayahs.length !== count || audio.ayahs.length !== count) {
-    throw new Error('Editions do not have the same verses');
-  }
-  const { edition: _e, ayahs: _a, ...meta } = arabic;
+/** Recitation file for a verse: the CDN numbers verses 1 to 6236 across the whole Quran. */
+export function audioUrl(chapters: readonly SurahMeta[], surah: number, verse: number): string {
+  let before = 0;
+  for (const c of chapters) if (c.number < surah) before += c.numberOfAyahs;
+  return `${AUDIO}/${before + verse}.mp3`;
+}
+
+/** Joins a surah file with its chapter details. Throws if the file is not the expected surah. */
+export function parseSurah(raw: unknown, chapters: readonly SurahMeta[], n: number): Surah {
+  const file = SurahFile.parse(raw);
+  const meta = chapters.find((c) => c.number === n);
+  if (!meta || file.number !== n) throw new Error(`Not surah ${n}`);
+  if (file.verses.length !== meta.numberOfAyahs) throw new Error('Verse count does not match');
   return {
     meta,
-    ayahs: arabic.ayahs.map((a, i) => {
-      if (english.ayahs[i]!.numberInSurah !== a.numberInSurah) throw new Error('Verse numbers do not line up');
-      return { number: a.numberInSurah, arabic: a.text, english: english.ayahs[i]!.text, audio: audio.ayahs[i]!.audio ?? null };
+    ayahs: file.verses.map((v, i) => {
+      if (v.n !== i + 1) throw new Error('Verse numbers do not line up');
+      return { number: v.n, arabic: v.ar, english: v.en, notes: v.notes ?? null, audio: audioUrl(chapters, n, v.n) };
     }),
   };
 }
@@ -111,11 +110,14 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
 }
 
 export function loadSurahList(): Promise<SurahMeta[]> {
-  return cached('list', async () => SurahListResponse.parse(await getJson(`${API}/surah`)).data);
+  return cached('list', async () => IndexFile.parse(await getJson(`${BASE}/quran/index.json`)).chapters);
 }
 
 export function loadSurah(n: number): Promise<Surah> {
-  return cached(`surah:${n}`, async () => combineEditions(await getJson(`${API}/surah/${n}/editions/${EDITIONS.join(',')}`)));
+  return cached(`surah:${n}`, async () => {
+    const [chapters, raw] = await Promise.all([loadSurahList(), getJson(`${BASE}/quran/${n}.json`)]);
+    return parseSurah(raw, chapters, n);
+  });
 }
 
 export function loadWordByWord(n: number): Promise<Map<number, Word[]>> {

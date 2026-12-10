@@ -80,15 +80,20 @@ export function activeProfile(state: AppState): Profile | null {
   return state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0] ?? null;
 }
 
-/** Accepts stored JSON from older or broken saves without crashing; drops invalid profiles. */
+/**
+ * Accepts stored JSON from older or broken saves without crashing; drops invalid profiles.
+ * A learner whose level no longer exists (a course changed) keeps their place and progress and
+ * moves to the course's first level.
+ */
 export function migrate(raw: unknown): AppState {
   if (!raw || typeof raw !== 'object' || (raw as { version?: unknown }).version !== 2) return initialState;
   const r = raw as Partial<AppState>;
-  const profiles = (Array.isArray(r.profiles) ? r.profiles : []).filter(
-    (p): p is Profile =>
-      !!p && typeof p.id === 'string' && typeof p.name === 'string' && p.courseId in COURSES &&
-      COURSES[p.courseId].levels.some((l) => l.id === p.levelId),
-  );
+  const profiles = (Array.isArray(r.profiles) ? r.profiles : [])
+    .filter((p): p is Profile => !!p && typeof p.id === 'string' && typeof p.name === 'string' && p.courseId in COURSES && typeof p.levelId === 'string')
+    .map((p) => {
+      const levels = COURSES[p.courseId].levels;
+      return levels.some((l) => l.id === p.levelId) ? p : { ...p, levelId: levels[0]!.id };
+    });
   const activeProfileId = profiles.some((p) => p.id === r.activeProfileId) ? r.activeProfileId! : (profiles[0]?.id ?? null);
   const ids = new Set(profiles.map((p) => p.id));
   const results = (Array.isArray(r.results) ? r.results : []).filter(

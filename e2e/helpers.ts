@@ -22,7 +22,7 @@ export async function freshStart(page: Page) {
 }
 
 /** Fills the new-learner screen and starts. */
-export async function addLearner(page: Page, name: string, course: 'Japanese' | 'Spanish (Spain)' | 'Quranic Arabic', level: string) {
+export async function addLearner(page: Page, name: string, course: 'Japanese' | 'Spanish (Spain)' | 'Quran & Sunnah', level: string) {
   await page.getByLabel('Learner name').locator('visible=true').fill(name);
   await page.getByRole('radio', { name: course }).locator('visible=true').click();
   await button(page, level).click();

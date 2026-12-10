@@ -20,6 +20,16 @@ source-map (BSD-3-Clause); css-tree, dom-serializer (MIT); boolbase (ISC); mdn-d
 ## Amiri Quran (SIL Open Font License 1.1)
 Copyright 2010-2022 The Amiri Quran Project Authors (https://github.com/aliftype/amiri). Bundled via @expo-google-fonts/amiri-quran (V2).
 
-## Quran text, translation and recitation (V2, fetched at runtime, not bundled)
-Tanzil Project Uthmani text (tanzil.net; verbatim, attribution required), Saheeh International English translation (non-commercial use),
-Mishary Rashid Alafasy recitation, delivered by Al Quran Cloud (alquran.cloud); word-by-word meanings from Quran.com. Shown unmodified with attribution.
+## Quran text, translation, duas and hadith (V2)
+- **Quran text:** Tanzil Quran Text (Uthmani), Copyright (C) 2007-2021 Tanzil Project, CC BY 3.0, https://tanzil.net/docs/text_license.
+  Verbatim copies only. Bundled unchanged in `public/quran`.
+- **English translation:** Saheeh International, published by QuranEnc.com (english_saheeh v1.1.2), https://quranenc.com/en/home/api.
+  Republished unchanged, with publisher and version, under QuranEnc's terms. Bundled in `public/quran`.
+- **Snapshots:** both taken from https://github.com/risan/quran-json (CC BY-SA 4.0, commit 6523a9a), which keeps them unchanged
+  with checksums. `scripts/build-quran-data.ts` checks those checksums; the reformatted files in `public/quran` are shared
+  under CC BY-SA 4.0 as far as that licence applies to them.
+- **Hadith and Prophetic duas:** HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths), text, translation,
+  explanation and lessons stored unchanged in `public/data`, under the IslamHouse/QuranEnc/HadeethEnc republishing policy:
+  https://github.com/IslamHouse-API/multilingual-quran-hadith-islamic-content-database-api-hub
+- **Recitation:** Mishary Rashid Alafasy, streamed from cdn.islamic.network (linked, not redistributed).
+- **Word-by-word meanings:** Quran.com public API, fetched at runtime.

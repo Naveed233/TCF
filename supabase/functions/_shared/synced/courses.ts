@@ -3,7 +3,7 @@
  * it trains. Deterministic data only: the AI writes words, this decides structure.
  */
 export type CourseId = 'ja' | 'es' | 'ar-quran';
-export type CourseSkill = 'lessons' | 'speaking' | 'listening' | 'reading' | 'quran';
+export type CourseSkill = 'lessons' | 'speaking' | 'listening' | 'reading' | 'quran' | 'duas' | 'hadith';
 
 export type CourseLevel = {
   id: string;
@@ -81,16 +81,16 @@ export const COURSES: Record<CourseId, Course> = {
   },
   'ar-quran': {
     id: 'ar-quran',
-    name: 'Quranic Arabic',
-    nativeName: 'العربية القرآنية',
+    name: 'Quran & Sunnah',
+    nativeName: 'القرآن والسنة',
     locale: 'ar',
     direction: 'rtl',
     levels: [
-      { id: 'juz-amma', label: "Juz' Amma", description: 'Short surahs: reading, recitation and word-by-word meaning.' },
-      { id: 'vocabulary', label: 'Core vocabulary', short: 'Vocabulary', description: 'The most frequent Quranic words and roots.' },
-      { id: 'longer', label: 'Longer passages', short: 'Long surahs', description: 'Understanding longer surahs with simple grammar.' },
+      { id: 'juz-amma', label: "Juz' Amma", description: 'The short surahs (78–114): recitation, translation, notes and word-by-word meaning.' },
+      { id: 'longer', label: 'Longer surahs', short: 'Long surahs', description: 'Surahs 1–77: recitation, translation, notes and word-by-word meaning.' },
     ],
-    skills: ['quran', 'listening'],
+    // Understanding, not speaking Arabic: the Quran, duas and hadith, each with English meaning.
+    skills: ['quran', 'duas', 'hadith'],
     greeting: { text: 'السَّلَامُ عَلَيْكُمْ', en: 'Peace be upon you.' },
   },
 };

@@ -69,7 +69,7 @@ describe('migrate', () => {
   it('drops invalid learners and repairs the active id', () => {
     const s = migrate({
       version: 2,
-      profiles: [ja, { ...es, courseId: 'fr' }, { ...es, id: 'p3', levelId: 'N3' }],
+      profiles: [ja, { ...es, courseId: 'fr' }, { ...es, id: 'p3', levelId: 7 }, null],
       activeProfileId: 'gone',
       voiceOn: false,
     });
@@ -77,6 +77,19 @@ describe('migrate', () => {
     expect(s.activeProfileId).toBe('p1');
     expect(s.voiceOn).toBe(false);
     expect(s.results).toEqual([]);
+  });
+
+  it('keeps a learner whose level no longer exists, with their progress, at the course’s first level', () => {
+    const parent: Profile = { id: 'p4', name: 'Abbu', courseId: 'ar-quran', levelId: 'vocabulary', createdAt: '2026-12-10' };
+    const s = migrate({
+      version: 2,
+      profiles: [parent, { ...es, levelId: 'N3' }],
+      activeProfileId: 'p4',
+      results: [{ profileId: 'p4', itemId: 'h1', correct: true, at: 't' }],
+    });
+    expect(s.profiles.map((p) => [p.id, p.levelId])).toEqual([['p4', 'juz-amma'], ['p2', 'starter']]);
+    expect(s.activeProfileId).toBe('p4');
+    expect(s.results.map((x) => x.itemId)).toEqual(['h1']);
   });
 
   it('keeps valid results of known learners only', () => {

@@ -16,10 +16,10 @@ export default function Quran() {
   if (!profile) return <Redirect href="/onboarding" />;
   if (profile.courseId !== 'ar-quran') return <Redirect href="/" />;
   const surahs = profile.levelId === 'longer' ? LONGER_SURAHS : JUZ_AMMA;
-  return <QuranReader key={`${profile.id}:${profile.levelId}`} surahNumbers={surahs} wordsFirst={profile.levelId === 'vocabulary'} />;
+  return <QuranReader key={`${profile.id}:${profile.levelId}`} surahNumbers={surahs} />;
 }
 
-function QuranReader({ surahNumbers, wordsFirst }: { surahNumbers: number[]; wordsFirst: boolean }) {
+function QuranReader({ surahNumbers }: { surahNumbers: number[] }) {
   const tint = courseColors['ar-quran'];
   const [list, setList] = useState<SurahMeta[] | null>(null);
   const [selected, setSelected] = useState<number>(surahNumbers[surahNumbers.length - 1]!); // start with a short surah
@@ -27,7 +27,8 @@ function QuranReader({ surahNumbers, wordsFirst }: { surahNumbers: number[]; wor
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [showTranslation, setShowTranslation] = useState(true);
-  const [showWords, setShowWords] = useState(wordsFirst);
+  const [showWords, setShowWords] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [words, setWords] = useState<{ n: number; data: Map<number, Word[]> | null } | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [continuous, setContinuous] = useState(true);
@@ -41,7 +42,7 @@ function QuranReader({ surahNumbers, wordsFirst }: { surahNumbers: number[]; wor
     let alive = true;
     loadSurah(selected).then(
       (data) => alive && setSurah({ n: selected, data }),
-      () => alive && setError('Could not load this surah. Check your internet connection and try again.'),
+      () => alive && setError('Could not load this surah. Check your connection and try again.'),
     );
     return () => {
       alive = false;
@@ -140,6 +141,7 @@ function QuranReader({ surahNumbers, wordsFirst }: { surahNumbers: number[]; wor
             </Small>
             <Row>
               <Chip label="Translation" selected={showTranslation} onPress={() => setShowTranslation((v) => !v)} />
+              <Chip label="Translator's notes" selected={showNotes} onPress={() => setShowNotes((v) => !v)} />
               <Chip label="Word by word" selected={showWords} onPress={() => setShowWords((v) => !v)} />
               <Chip label="Continuous recitation" selected={continuous} onPress={() => setContinuous((v) => !v)} />
             </Row>
@@ -164,19 +166,17 @@ function QuranReader({ surahNumbers, wordsFirst }: { surahNumbers: number[]; wor
                 <View style={[styles.number, { backgroundColor: tint.soft }]}>
                   <Text style={[styles.numberText, { color: tint.text }]}>{a.number}</Text>
                 </View>
-                {a.audio ? (
-                  <IconButton
-                    icon={playing === i ? Pause : Play}
-                    label={playing === i ? `Pause verse ${a.number}` : `Play verse ${a.number}`}
-                    color={tint.text}
-                    onPress={() => {
-                      if (playing === i) {
-                        player.pause();
-                        setPlaying(null);
-                      } else playAyah(i);
-                    }}
-                  />
-                ) : null}
+                <IconButton
+                  icon={playing === i ? Pause : Play}
+                  label={playing === i ? `Pause verse ${a.number}` : `Play verse ${a.number}`}
+                  color={tint.text}
+                  onPress={() => {
+                    if (playing === i) {
+                      player.pause();
+                      setPlaying(null);
+                    } else playAyah(i);
+                  }}
+                />
               </Row>
               <Text style={styles.arabic}>{a.arabic}</Text>
               {showWords && currentWords?.get(a.number)?.length ? (
@@ -190,6 +190,7 @@ function QuranReader({ surahNumbers, wordsFirst }: { surahNumbers: number[]; wor
                 </View>
               ) : null}
               {showTranslation ? <Body>{a.english}</Body> : null}
+              {showTranslation && showNotes && a.notes ? <Small>{a.notes}</Small> : null}
             </Card>
           ))}
         </>

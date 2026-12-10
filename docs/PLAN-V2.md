@@ -15,16 +15,17 @@ Branch `claude/app-v2`, copied from V1 (`claude/v1-final`, commit 44ce2d7). V1 s
 |---|---|---|---|
 | Japanese | JLPT N3 → N2 → N1: graded reading passages with furigana on tap and word glosses, listening dialogues (natural voices), conversation with the AI partner at the learner's level, review of missed words and grammar | JLPT N3, then N2, N1 | No kana trainer (owner reads kana); Japanese font needed |
 | Spanish (Spain) | A1 → B2: listening dialogues in Castilian Spanish (natural voices), conversation with the AI partner (tú/vosotros, Spain vocabulary), short speaking tasks with feedback | DELE A2–B2 optional | Speaking and listening first; little writing |
-| Quranic Arabic | Understanding the Quran: surah by surah with word-by-word meanings, translation and recitation; letters and vowel marks as a refresher where needed; common Quranic vocabulary and simple grammar | none (no standard exam exists) | No conversation track: Classical Arabic is not spoken day to day |
+| Quran & Sunnah (was "Quranic Arabic") | Owner decision 2026-12-10: understanding meaning, not learning to speak Arabic. Surahs (Juz' Amma, then 1–77) with translation, translator's notes, word-by-word meaning and recitation; duas from the Quran and the Sunnah; 84 hadith with explanation and lessons | none | No conversation, vocabulary or grammar track |
 
-### Sources for the Quranic course (free; V2 is private and non-commercial, which these terms allow)
-| Need | Source | Terms (as found 2026-12-10; confirm on each site) |
+### Sources for the Quran & Sunnah course (checked 2026-12-10)
+| Need | Source | Terms |
 |---|---|---|
-| Arabic text (Uthmani) | [Tanzil](https://tanzil.net) | Verbatim copies allowed, changes not allowed, attribution required |
-| English meaning | Tanzil translations, e.g. Saheeh International (`en.sahih`) | Non-commercial use only |
-| Verified translations | [QuranEnc.com](https://quranenc.com) API (open, no key) | Check per translation |
-| Word-by-word meaning and grammar | [Quranic Arabic Corpus](https://corpus.quran.com) | GNU GPL, non-commercial, citation required |
-| Recitation audio (human reciters) | [Al Quran Cloud](https://alquran.cloud) CDN | Free non-commercial redistribution; personal and educational use |
+| Arabic text (Uthmani) | Tanzil, via the unchanged snapshot in github.com/risan/quran-json (checksum-verified), bundled | CC BY 3.0, verbatim only, attribution |
+| English meaning + translator's notes | Saheeh International from QuranEnc.com (english_saheeh v1.1.2), same snapshot repo, bundled | QuranEnc: unchanged, credit publisher, keep version |
+| Hadith and Prophetic duas, with explanation and lessons | HadeethEnc.com official API (84 hadith, 64 duas), stored unchanged in public/data | IslamHouse/HadeethEnc policy: unchanged, cite source |
+| Quranic duas | 36 verse references in src/lib/islamic.ts; text from the bundled Quran; tests check each reference | as above |
+| Word-by-word meaning | Quran.com public API (runtime) | public API |
+| Recitation audio (human reciter) | Mishary Alafasy, cdn.islamic.network (linked, not copied) | streamed, not redistributed |
 
 ### Rules for Quranic content (non-negotiable)
 - Quran text only from an authoritative digital edition (Tanzil, Uthmani script), copied verbatim with its required attribution. Never AI-generated, never edited.
@@ -63,5 +64,6 @@ Branch `claude/app-v2`, copied from V1 (`claude/v1-final`, commit 44ce2d7). V1 s
   checks it). Speak at Starter points to the lessons; the AI partner starts at A1.
 - Server update needed for the Starter dialogues' natural voices: redeploy `listening-audio` and `partner-turn`
   (both carry the course and listening data). Until then the device voice reads them.
-- Not verified from Claude's sandbox: Quran data loading (alquran.cloud and quran.com are not on the session's network list);
-  the error path is tested.
+- Quran & Sunnah (2026-12-10): Quran text and translation ship with the site (no outside service needed to read);
+  tabs Quran, Duas and Hadith. Verified in a browser here: text, notes, word-by-word (Quran.com) and recitation.
+  Learners saved at a removed level keep their progress and move to the course's first level.

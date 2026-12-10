@@ -11,6 +11,8 @@ describe('courses', () => {
   });
 
   it('gives the Quran course no conversation partner and right-to-left text', () => {
+    expect(COURSES['ar-quran'].skills).toEqual(['quran', 'duas', 'hadith']);
+    expect(COURSES['ar-quran'].levels.map((l) => l.id)).toEqual(['juz-amma', 'longer']);
     expect(COURSES['ar-quran'].partner).toBeUndefined();
     expect(COURSES['ar-quran'].skills).not.toContain('speaking');
     expect(COURSES['ar-quran'].direction).toBe('rtl');

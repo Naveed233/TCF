@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { AppState as RNAppState, Platform } from 'react-native';
 
 import { initialState, migrate, reducer, type Action, type AppState } from './state';
 
@@ -38,6 +39,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (timer.current) clearTimeout(timer.current);
     };
   }, [state, ready]);
+
+  // Save right away when the tab is closed or the app goes to the background,
+  // so a change made just before is not lost to the debounce.
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
+  useEffect(() => {
+    if (!ready) return;
+    const flush = () => {
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(latest.current)).catch(() => undefined);
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('pagehide', flush);
+      return () => window.removeEventListener('pagehide', flush);
+    }
+    const sub = RNAppState.addEventListener('change', (s) => {
+      if (s !== 'active') flush();
+    });
+    return () => sub.remove();
+  }, [ready]);
 
   return <StoreContext.Provider value={{ state, dispatch, ready }}>{children}</StoreContext.Provider>;
 }

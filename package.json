@@ -16,7 +16,9 @@
     "export:android": "expo export -p android",
     "sync:functions": "tsx scripts/sync-functions.ts",
     "test:functions": "npx --yes deno@2.9.6 test --allow-env --allow-read --config supabase/functions/grade-writing/deno.json supabase/functions/tests/",
-    "check:functions": "for f in grade-writing grade-speaking examiner-turn delete-account; do npx --yes deno@2.9.6 check --config supabase/functions/$f/deno.json supabase/functions/$f/index.ts || exit 1; done"
+    "check:functions": "for f in grade-writing grade-speaking examiner-turn delete-account; do npx --yes deno@2.9.6 check --config supabase/functions/$f/deno.json supabase/functions/$f/index.ts || exit 1; done",
+    "e2e": "npm run export:web && playwright test --trace off",
+    "e2e:live": "E2E_BASE_URL=https://nclc-prep-black.vercel.app playwright test --trace off"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -40,6 +42,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.63.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.7",
@@ -60,7 +63,8 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "<rootDir>/supabase/",
-      "<rootDir>/dist/"
+      "<rootDir>/dist/",
+      "<rootDir>/e2e/"
     ]
   }
 }

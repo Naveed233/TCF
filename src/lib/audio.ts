@@ -36,6 +36,7 @@ export function useListeningAudio(itemId: string | null) {
     let alive = true;
     listeningAudioUrl(itemId).then((r) => {
       if (!alive) return;
+      if (!r.ok) console.warn('Listening audio unavailable', r.error.code, r.error.message);
       setResult(r.ok ? { itemId, url: r.data, error: null } : { itemId, url: null, error: r.error.message });
     });
     return () => {

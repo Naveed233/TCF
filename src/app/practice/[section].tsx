@@ -151,9 +151,7 @@ export default function PracticeSet() {
             </Row>
             {audio.state === 'loading' ? <Small>Preparing the recording…</Small> : null}
             {audio.state === 'ready' ? <Small>Natural voices, AI-generated.</Small> : null}
-            {audio.state === 'failed' ? (
-              <Small>Natural voice unavailable ({audio.error}). Using the voice built into your device instead.</Small>
-            ) : null}
+            {audio.state === 'failed' ? <Small>Natural voice not available right now. Using the voice built into your device.</Small> : null}
             <Small>In the real test you hear each recording once. Try to answer after one listen.</Small>
             {answered ? (
               <Chip skill={skill} label={showTranscript ? 'Hide transcript' : 'Show transcript'} selected={showTranscript} onPress={() => setShowTranscript((v) => !v)} />

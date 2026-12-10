@@ -1,16 +1,23 @@
+import { Plus, Search, Star, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ACCENT_KEYS, PHRASE_CATEGORIES, PHRASES, wordRangeStatus, type Phrase } from '@core/index';
 
-import { Body, Button, Chip, H2, ProgressBar, Row, Small } from '@/components/ui';
-import { colors, font, radius, space } from '@/lib/theme';
+import { Body, Button, Chip, H2, IconButton, ProgressBar, Row, Small } from '@/components/ui';
+import { colors, font, radius, space, TOUCH, weight } from '@/lib/theme';
 
 export function AccentBar({ onKey }: { onKey: (char: string) => void }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={styles.accentRow}>
       {ACCENT_KEYS.map((k) => (
-        <Pressable key={k} onPress={() => onKey(k)} accessibilityRole="button" accessibilityLabel={`Insert ${k}`} style={styles.accentKey}>
+        <Pressable
+          key={k}
+          onPress={() => onKey(k)}
+          accessibilityRole="button"
+          accessibilityLabel={`Insert ${k}`}
+          style={({ pressed }) => [styles.accentKey, pressed && styles.accentKeyPressed]}
+        >
           <Text style={styles.accentText}>{k}</Text>
         </Pressable>
       ))}
@@ -23,9 +30,9 @@ export function WordCounter({ count, range }: { count: number; range: readonly [
   const tone = status === 'ok' ? 'success' : status === 'over' ? 'danger' : 'warning';
   const label = status === 'ok' ? 'In range' : status === 'over' ? 'Too long' : 'Too short';
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 6 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Small>
+        <Small style={{ fontVariant: ['tabular-nums'] }}>
           {count} words · target {range[0]}–{range[1]}
         </Small>
         <Small style={{ color: tone === 'success' ? colors.success : tone === 'danger' ? colors.danger : colors.warning, fontWeight: '600' }}>
@@ -74,16 +81,20 @@ export function PhraseList({
 
   return (
     <View style={{ flex: 1, gap: space.sm }}>
-      <TextInput
-        placeholder="Search phrases (FR or EN)"
-        value={query}
-        onChangeText={setQuery}
-        style={styles.search}
-        accessibilityLabel="Search phrases"
-      />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xs }}>
+      <View style={styles.searchBox}>
+        <Search size={18} color={colors.subtle} />
+        <TextInput
+          placeholder="Search phrases (FR or EN)"
+          placeholderTextColor={colors.subtle}
+          value={query}
+          onChangeText={setQuery}
+          style={styles.search}
+          accessibilityLabel="Search phrases"
+        />
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: space.xs }}>
         <Chip label="All" selected={category === 'all'} onPress={() => setCategory('all')} />
-        <Chip label="★ Favourites" selected={category === 'fav'} onPress={() => setCategory('fav')} />
+        <Chip label="Favourites" icon={Star} selected={category === 'fav'} onPress={() => setCategory('fav')} />
         {categories.map((c) => (
           <Chip key={c} label={CATEGORY_LABELS[c]} selected={category === c} onPress={() => setCategory(c)} />
         ))}
@@ -101,19 +112,13 @@ export function PhraseList({
                 {item.en} · NCLC {item.nclc}+
               </Small>
             </View>
-            <Pressable
+            <IconButton
+              icon={Star}
+              active={favourites.includes(item.id)}
+              label={favourites.includes(item.id) ? 'Remove from favourites' : 'Add to favourites'}
               onPress={() => onToggleFavourite(item.id)}
-              accessibilityRole="button"
-              accessibilityLabel={favourites.includes(item.id) ? 'Remove from favourites' : 'Add to favourites'}
-              style={styles.iconButton}
-            >
-              <Text style={{ fontSize: 18 }}>{favourites.includes(item.id) ? '★' : '☆'}</Text>
-            </Pressable>
-            {onInsert ? (
-              <Pressable onPress={() => onInsert(item)} accessibilityRole="button" accessibilityLabel="Insert phrase" style={styles.iconButton}>
-                <Text style={{ fontSize: 18, color: colors.primary }}>＋</Text>
-              </Pressable>
-            ) : null}
+            />
+            {onInsert ? <IconButton icon={Plus} color={colors.primary} label="Insert phrase" onPress={() => onInsert(item)} /> : null}
           </View>
         )}
       />
@@ -135,7 +140,7 @@ export function PhraseSheet(props: {
         <View style={styles.sheet}>
           <Row style={{ justifyContent: 'space-between' }}>
             <H2>Phrase bank</H2>
-            <Button label="Close" variant="ghost" onPress={props.onClose} />
+            <Button label="Close" icon={X} variant="ghost" onPress={props.onClose} />
           </Row>
           <PhraseList {...props} />
         </View>
@@ -145,10 +150,10 @@ export function PhraseSheet(props: {
 }
 
 const styles = StyleSheet.create({
-  accentRow: { gap: space.xs, paddingVertical: space.xs },
+  accentRow: { gap: space.xs, paddingVertical: space.sm, paddingHorizontal: space.xs },
   accentKey: {
-    minWidth: 40,
-    height: 40,
+    minWidth: TOUCH,
+    height: TOUCH,
     borderRadius: radius.sm,
     backgroundColor: colors.card,
     borderWidth: 1,
@@ -156,16 +161,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  accentText: { fontSize: font.large, color: colors.text },
-  search: {
+  accentKeyPressed: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  accentText: { fontSize: font.large, color: colors.text, fontWeight: weight.medium },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
-    paddingVertical: space.sm,
     backgroundColor: colors.card,
-    fontSize: font.body,
   },
+  search: { flex: 1, minHeight: TOUCH, fontSize: font.body, color: colors.text, outlineWidth: 0 },
   phrase: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -174,13 +182,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  sheetBackdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'flex-end' },
   sheet: {
     height: '80%',
     backgroundColor: colors.bg,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     padding: space.lg,
     gap: space.sm,
     width: '100%',

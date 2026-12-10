@@ -55,7 +55,7 @@ test('phrase bank: search, favourite and insert', async ({ page }) => {
   await expect(visibleText(page, 'Cependant, …')).toBeVisible();
   await page.getByRole('button', { name: 'Add to favourites' }).locator('visible=true').first().click();
   await page.getByPlaceholder('Search phrases (FR or EN)').locator('visible=true').first().fill('');
-  await button(page, '★ Favourites').click();
+  await button(page, 'Favourites').click();
   await expect(visibleText(page, 'Cependant, …')).toBeVisible();
   await page.getByRole('button', { name: 'Insert phrase' }).locator('visible=true').first().click();
   await expect(editor(page)).toHaveValue('Le loyer est cher. Cependant, ');
@@ -63,10 +63,10 @@ test('phrase bank: search, favourite and insert', async ({ page }) => {
 
 test('exam timer starts and pauses', async ({ page }) => {
   await visibleText(page, 'Logement').click();
-  await expect(visibleText(page, '⏱ 60:00')).toBeVisible();
+  await expect(visibleText(page, '60:00')).toBeVisible();
   await button(page, /^Start$/).click();
   await page.waitForTimeout(2500);
-  await expect(visibleText(page, /⏱ 59:5\d/)).toBeVisible();
+  await expect(visibleText(page, /^59:5\d$/)).toBeVisible();
   await button(page, /^Pause$/).click();
 });
 

@@ -465,6 +465,41 @@
     // },
   },
 
+  // The GitHub integration deploys only the functions listed here.
+  // verify_jwt matches the CLI default the functions were first deployed with.
+  "functions": {
+    "grade-writing": {
+      "verify_jwt": true,
+      "import_map": "./functions/grade-writing/deno.json",
+      "entrypoint": "./functions/grade-writing/index.ts"
+    },
+    "grade-speaking": {
+      "verify_jwt": true,
+      "import_map": "./functions/grade-speaking/deno.json",
+      "entrypoint": "./functions/grade-speaking/index.ts"
+    },
+    "examiner-turn": {
+      "verify_jwt": true,
+      "import_map": "./functions/examiner-turn/deno.json",
+      "entrypoint": "./functions/examiner-turn/index.ts"
+    },
+    "delete-account": {
+      "verify_jwt": true,
+      "import_map": "./functions/delete-account/deno.json",
+      "entrypoint": "./functions/delete-account/index.ts"
+    },
+    "listening-audio": {
+      "verify_jwt": true,
+      "import_map": "./functions/listening-audio/deno.json",
+      "entrypoint": "./functions/listening-audio/index.ts"
+    },
+    "partner-turn": {
+      "verify_jwt": true,
+      "import_map": "./functions/partner-turn/deno.json",
+      "entrypoint": "./functions/partner-turn/index.ts"
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

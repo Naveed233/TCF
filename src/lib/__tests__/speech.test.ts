@@ -1,22 +1,25 @@
-import { pickFrenchVoice } from '@/lib/speech';
+import { pickVoice } from '@/lib/speech';
 
 // Hoisted above the import by babel-jest.
 jest.mock('expo-speech', () => ({ getAvailableVoicesAsync: () => Promise.resolve([]), speak: jest.fn(), stop: () => Promise.resolve() }));
 
 const v = (identifier: string, language: string, name = identifier, quality?: string) => ({ identifier, name, language, quality });
 
-describe('pickFrenchVoice', () => {
-  it('never picks a non-French voice', () => {
-    expect(pickFrenchVoice([v('en', 'en-US', 'Samantha', 'Enhanced')])).toBeUndefined();
+describe('pickVoice', () => {
+  it('never picks a voice of another language', () => {
+    expect(pickVoice([v('en', 'en-US', 'Samantha', 'Enhanced')], 'ja-JP')).toBeUndefined();
   });
-  it('prefers a high-quality French voice over region', () => {
-    expect(pickFrenchVoice([v('ca', 'fr-CA', 'Amélie'), v('g', 'fr-FR', 'Google français')])).toBe('g');
+  it('prefers a high-quality voice over an exact region match', () => {
+    expect(pickVoice([v('mx', 'es-MX', 'Paulina'), v('g', 'es-US', 'Google español')], 'es-ES')).toBe('g');
   });
-  it('prefers Canadian, then European French, at equal quality', () => {
-    expect(pickFrenchVoice([v('be', 'fr-BE'), v('fr', 'fr-FR'), v('ca', 'fr_CA')])).toBe('ca');
-    expect(pickFrenchVoice([v('be', 'fr-BE'), v('fr', 'fr-FR')])).toBe('fr');
+  it('prefers the exact region at equal quality', () => {
+    expect(pickVoice([v('mx', 'es-MX'), v('es', 'es_ES')], 'es-ES')).toBe('es');
+    expect(pickVoice([v('kyoko', 'ja-JP', 'Kyoko')], 'ja-JP')).toBe('kyoko');
+  });
+  it('matches a bare language tag such as "ar"', () => {
+    expect(pickVoice([v('fr', 'fr-FR'), v('ar', 'ar-SA', 'Maged')], 'ar')).toBe('ar');
   });
   it('reads quality reported by the OS', () => {
-    expect(pickFrenchVoice([v('a', 'fr-FR', 'Thomas'), v('b', 'fr-FR', 'Audrey', 'Enhanced')])).toBe('b');
+    expect(pickVoice([v('a', 'ja-JP', 'Otoya'), v('b', 'ja-JP', 'Kyoko', 'Enhanced')], 'ja-JP')).toBe('b');
   });
 });

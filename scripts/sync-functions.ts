@@ -9,6 +9,9 @@ import { join } from 'node:path';
 export const SYNCED_FILES: [from: string, to: string][] = [
   ['packages/core/src/feedback.ts', 'feedback.ts'],
   ['packages/core/src/text.ts', 'text.ts'],
+  ['packages/core/src/courses.ts', 'courses.ts'],
+  ['packages/core/src/scenarios.ts', 'scenarios.ts'],
+  ['packages/core/src/listening.ts', 'listening.ts'],
   ['content/reference/rubric.json', 'rubric.json'],
   ['content/reference/task-specs.json', 'task-specs.json'],
   ['content/writing/sets.json', 'writing-sets.json'],

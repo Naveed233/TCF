@@ -7,6 +7,8 @@ export const DAILY_LIMITS = {
   'examiner-turn': 150,
   /** Only cache misses count: each listening item is generated once, for everyone. */
   'listening-audio': 20,
+  /** V2: AI conversation partner turns. */
+  'partner-turn': 200,
 } as const;
 
 export type QuotaKind = keyof typeof DAILY_LIMITS;

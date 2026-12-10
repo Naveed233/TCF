@@ -7,18 +7,28 @@
 import { z } from 'zod';
 
 import { CO_ITEMS } from '../_shared/content.ts';
+import { LISTENING } from '../_shared/synced/listening.ts';
 import { handler, HttpError, json, readBody } from '../_shared/http.ts';
 import { requireUser, serviceClient, takeQuota } from '../_shared/supabase.ts';
-import { audioPath, DEFAULT_TTS_MODEL, synthesize } from '../_shared/tts.ts';
+import { audioPath, DEFAULT_TTS_MODEL, synthesize, type SpeakableItem } from '../_shared/tts.ts';
 
 export const BUCKET = 'listening-audio';
 const Body = z.object({ itemId: z.string().min(1).max(64) });
+
+/** V1 French items and V2 Japanese/Spanish items; nothing else can be spoken. */
+function findItem(itemId: string): SpeakableItem | null {
+  const fr = CO_ITEMS.find((i) => i.id === itemId);
+  if (fr) return { id: fr.id, lines: fr.lines, language: 'fr' };
+  const v2 = LISTENING.find((i) => i.id === itemId);
+  if (v2) return { id: v2.id, lines: v2.lines, language: v2.course };
+  return null;
+}
 
 Deno.serve(
   handler(async (req) => {
     const user = await requireUser(req);
     const { itemId } = await readBody(req, Body);
-    const item = CO_ITEMS.find((i) => i.id === itemId);
+    const item = findItem(itemId);
     if (!item) throw new HttpError(404, 'not-found', `Unknown listening item ${itemId}`);
 
     const model = Deno.env.get('OPENAI_TTS_MODEL') || DEFAULT_TTS_MODEL;

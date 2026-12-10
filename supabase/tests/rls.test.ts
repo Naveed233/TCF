@@ -258,6 +258,13 @@ describe('listening audio', () => {
     );
   });
 
+  it('counts partner-turn (V2 conversation partner) as an AI quota kind', async () => {
+    const r = await as('service_role', null, (q) =>
+      q<{ r: string }>(`select public.take_ai_quota($1, 'partner-turn', 200, 1000) as r`, [A]),
+    );
+    assert.equal(r.rows[0]!.r, 'ok');
+  });
+
   it('counts listening-audio as an AI quota kind', async () => {
     const r = await as('service_role', null, (q) =>
       q<{ r: string }>(`select public.take_ai_quota($1, 'listening-audio', 20, 1000) as r`, [B]),

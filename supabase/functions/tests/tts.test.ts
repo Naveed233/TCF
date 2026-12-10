@@ -26,14 +26,16 @@ Deno.test('one turn gets no pause', () => {
   assertEquals(pcmToWav([new Uint8Array([9, 9])]).length, 46);
 });
 
-Deno.test('audio path is stable, and changes with the words or the model', async () => {
-  const item = CO_ITEMS[0]!;
+Deno.test('audio path is stable, and changes with the words, the language or the model', async () => {
+  const fr = CO_ITEMS[0]!;
+  const item = { id: fr.id, lines: fr.lines, language: 'fr' as const };
   const path = await audioPath(item, 'gpt-4o-mini-tts');
   assert(path.startsWith(`${item.id}/`) && path.endsWith('.wav'));
   assertEquals(await audioPath(item, 'gpt-4o-mini-tts'), path);
   assertNotEquals(await audioPath(item, 'other-model'), path);
   const edited = { ...item, lines: [{ ...item.lines[0]!, text: item.lines[0]!.text + ' Merci.' }] };
   assertNotEquals(await audioPath(edited, 'gpt-4o-mini-tts'), path);
+  assertNotEquals(await audioPath({ ...item, language: 'es' }, 'gpt-4o-mini-tts'), path);
 });
 
 Deno.test('every listening item has speaker lines with a known voice', () => {

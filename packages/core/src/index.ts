@@ -14,3 +14,5 @@ export * from './examiner.ts';
 export * from './speaking-metrics.ts';
 export * from './content.ts';
 export * from './courses.ts';
+export * from './scenarios.ts';
+export * from './listening.ts';

@@ -4,17 +4,19 @@ import { Platform } from 'react-native';
 type VoiceInfo = { identifier: string; name: string; language: string; quality?: string };
 
 /**
- * Ranks device voices for French: higher-quality engines first ("Enhanced", "Premium",
- * "Natural", Google's), then Canadian, then European French. Non-French voices are excluded.
+ * Picks the best device voice for a locale (e.g. "ja-JP", "es-ES", "ar"): only voices of that
+ * language; higher-quality engines first ("Enhanced", "Premium", "Natural", Google's), then an
+ * exact region match.
  */
-export function pickFrenchVoice(voices: readonly VoiceInfo[]): string | undefined {
+export function pickVoice(voices: readonly VoiceInfo[], locale: string): string | undefined {
+  const want = locale.toLowerCase().replace('_', '-');
+  const lang = want.split('-')[0]!;
   const score = (v: VoiceInfo) => {
-    const lang = v.language.toLowerCase().replace('_', '-');
-    if (!lang.startsWith('fr')) return -1;
+    const l = v.language.toLowerCase().replace('_', '-');
+    if (l.split('-')[0] !== lang) return -1;
     let s = 1;
     if (/enhanced|premium|natural|neural|google/i.test(`${v.name} ${v.quality ?? ''}`)) s += 4;
-    if (lang === 'fr-ca') s += 2;
-    else if (lang === 'fr-fr') s += 1;
+    if (l === want) s += 2;
     return s;
   };
   let best: VoiceInfo | undefined;
@@ -23,26 +25,19 @@ export function pickFrenchVoice(voices: readonly VoiceInfo[]): string | undefine
 }
 
 // Looked up once. Some browsers never report their voices, so give up after 1.5 s.
-let frenchVoice: string | undefined;
-const voicesReady = Promise.race([
+let deviceVoices: VoiceInfo[] = [];
+void Promise.race([
   Speech.getAvailableVoicesAsync().then((v) => {
-    frenchVoice = pickFrenchVoice(v);
+    deviceVoices = v;
   }),
   new Promise<void>((resolve) => setTimeout(resolve, 1500)),
 ]).catch(() => undefined);
-void voicesReady;
 
-/** Speaks French with the best French voice on the device (language tag only if none found). */
-export function speakFrench(text: string, onDone?: () => void, rate = 0.95): void {
+/** Speaks text with the best device voice for the locale (language tag only if none found). */
+export function speakText(text: string, locale: string, onDone?: () => void, rate = 0.95): void {
+  const voice = pickVoice(deviceVoices, locale);
   Speech.stop().catch(() => undefined);
-  Speech.speak(text, {
-    language: 'fr-CA',
-    ...(frenchVoice ? { voice: frenchVoice } : null),
-    rate,
-    onDone,
-    onStopped: onDone,
-    onError: () => onDone?.(),
-  });
+  Speech.speak(text, { language: locale, ...(voice ? { voice } : null), rate, onDone, onStopped: onDone, onError: () => onDone?.() });
 }
 
 export function stopSpeaking(): void {
@@ -67,7 +62,7 @@ export function webRecognitionAvailable(): boolean {
   return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
 }
 
-export function startWebRecognition(handlers: {
+export function startWebRecognition(locale: string, handlers: {
   onText: (text: string) => void;
   onEnd: () => void;
   onError: (message: string) => void;
@@ -76,7 +71,7 @@ export function startWebRecognition(handlers: {
   const w = window as unknown as { SpeechRecognition?: new () => RecognitionLike; webkitSpeechRecognition?: new () => RecognitionLike };
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition!;
   const rec = new Ctor();
-  rec.lang = 'fr-CA';
+  rec.lang = locale;
   rec.interimResults = true;
   rec.continuous = true;
   rec.onresult = (e) => {

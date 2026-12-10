@@ -13,3 +13,4 @@ export * from './types.ts';
 export * from './examiner.ts';
 export * from './speaking-metrics.ts';
 export * from './content.ts';
+export * from './courses.ts';

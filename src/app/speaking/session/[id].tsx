@@ -54,6 +54,7 @@ export default function ExaminerSession() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [showText, setShowText] = useState(true);
   const [showHelp, setShowHelp] = useState(true);
   const [listening, setListening] = useState<null | (() => void)>(null);
@@ -80,8 +81,10 @@ export default function ExaminerSession() {
       setBusy(true);
       setError(null);
       let line: string | null;
-      if (current.offline) {
-        line = scriptedLine(directive, prompt, turns.filter((t) => t.speaker === 'examiner').length);
+      let offline = current.offline;
+      const examinerTurns = turns.filter((t) => t.speaker === 'examiner').length;
+      if (offline) {
+        line = scriptedLine(directive, prompt, examinerTurns);
         if (!line) setError('This move needs the AI server. End the session to see your review.');
       } else {
         const result = await callFunction<{ utterance: string }>('examiner-turn', {
@@ -91,8 +94,19 @@ export default function ExaminerSession() {
           turns: turns.map(({ speaker, text }) => ({ speaker, text })),
           directive: toRequest(directive, prompt),
         });
-        line = result.ok ? result.data.utterance : null;
-        if (!result.ok) setError(result.error.message);
+        if (result.ok) {
+          line = result.data.utterance;
+        } else {
+          // Degrade gracefully: tasks 1 and 3 continue with the fixed questions.
+          line = scriptedLine(directive, prompt, examinerTurns);
+          if (line) {
+            offline = true;
+            setError(null);
+            setNotice(`AI examiner unavailable (${result.error.message}) Continuing with fixed questions.`);
+          } else {
+            setError(result.error.message);
+          }
+        }
       }
       setBusy(false);
       if (!line) {
@@ -104,6 +118,7 @@ export default function ExaminerSession() {
       save({
         ...current,
         ...nextState,
+        offline,
         turns: [...turns, { speaker: 'examiner', text: line, at: now }],
         endedAt: directive.kind === 'close' ? now : null,
       });
@@ -257,8 +272,13 @@ export default function ExaminerSession() {
           onPress={() => dispatch({ type: 'setVoice', on: !state.voiceOn })}
         />
         {session.offline ? <Badge label="Offline examiner" tone="warning" /> : null}
-        {session.task === 2 ? <Chip label={showHelp ? 'Hide help' : 'Show help'} onPress={() => setShowHelp((v) => !v)} /> : null}
       </Row>
+      {notice ? <Small>{notice}</Small> : null}
+      {session.task === 2 ? (
+        <Row>
+          <Chip label={showHelp ? 'Hide help' : 'Show help'} onPress={() => setShowHelp((v) => !v)} />
+        </Row>
+      ) : null}
       {session.task === 2 && showHelp ? <Small>{prompt.prompt_fr}</Small> : null}
 
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ gap: space.sm, paddingVertical: space.sm }}>

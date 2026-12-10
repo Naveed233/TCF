@@ -51,3 +51,14 @@ Branch `claude/app-v2`, copied from V1 (`claude/v1-final`, commit 44ce2d7). V1 s
 - Done: new Supabase project for V2. Still: connect GitHub (production branch `claude/app-v2`), add `OPENAI_API_KEY`, turn on anonymous sign-ins, send the project URL and publishable key.
 - Done: Spanish from Spain.
 - Who will check the Quranic course (sources above are established, but a person should still check the app).
+
+## Status (2026-12-10)
+- Live (private link): https://maqbool-language.vercel.app · Vercel project `maqbool-language` · Supabase `risxokbaybmvbkehwezq`.
+- Done: learner profiles, course picker, course Home and tabs, neutral brand; Read (Japanese N3–N1 with furigana);
+  Listen (Japanese and Spain-Spanish dialogues, device voice now, natural voices after the server update);
+  Speak (AI partner screen and `partner-turn` function); Quran reader (Tanzil text, Saheeh International, Alafasy recitation,
+  word-by-word from Quran.com, fetched at runtime).
+- Waiting for the owner's server update: migration `20261210000200_partner_turn.sql`, functions `partner-turn` (new) and
+  `listening-audio` (now knows the Japanese and Spanish items).
+- Not verified from Claude's sandbox: Quran data loading (alquran.cloud and quran.com are not on the session's network list);
+  the error path is tested.

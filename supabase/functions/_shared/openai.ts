@@ -48,7 +48,18 @@ export async function openaiStructuredCall<T>(opts: {
     return { data: res.output_parsed as T, model: res.model };
   } catch (err) {
     if (err instanceof HttpError) throw err;
-    if (err instanceof OpenAI.RateLimitError) throw new HttpError(503, 'busy', 'The AI is busy or the monthly limit was reached. Please try again later.');
+    if (err instanceof OpenAI.RateLimitError) {
+      // 429 covers two different problems: no credit on the account, or too many requests.
+      console.error('OpenAI 429', err.code, err.message);
+      if (err.code === 'insufficient_quota') {
+        throw new HttpError(503, 'ai-no-credit', 'The AI account has no credit left. The app owner needs to add credit.');
+      }
+      throw new HttpError(503, 'busy', 'The AI is busy. Please try again in a minute.');
+    }
+    if (err instanceof OpenAI.NotFoundError || err instanceof OpenAI.PermissionDeniedError) {
+      console.error('OpenAI model access error', err.status, err.message);
+      throw new HttpError(503, 'ai-model', 'The AI model is not available for this account. The app owner needs to check the model setting.');
+    }
     if (err instanceof OpenAI.AuthenticationError) {
       console.error('OpenAI auth error');
       throw new HttpError(503, 'ai-not-configured', 'AI feedback is not set up correctly');

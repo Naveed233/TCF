@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "NCLC Prep",
+    "name": "Parléo",
     "slug": "nclc-prep",
     "version": "0.1.0",
     "scheme": "nclcprep",
@@ -31,7 +31,8 @@
         {
           "microphonePermission": "The app records your spoken answers so you can replay them and get feedback on your speaking practice."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

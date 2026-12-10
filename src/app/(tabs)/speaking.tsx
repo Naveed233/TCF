@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
-import { ChevronRight, Dices, MessagesSquare } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { EXAMINER_PROFILES, SPEAKING_PROMPTS, speakingTiming, TASK_SPECS, type ExamTask } from '@core/index';
 
-import { Badge, Body, Button, Card, Chip, Divider, H2, Label, Notice, Row, Screen, Segmented, Small, Title, UNREVIEWED_NOTE } from '@/components/ui';
+import { CaretRight, ChatsCircle, DiceFive } from '@/components/icons';
+import { SkillTitle } from '@/components/skill';
+import { Badge, Body, Button, Card, Chip, Divider, H2, Label, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { backendConfigured } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import type { SpeakingSession } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, radius, space, TOUCH } from '@/lib/theme';
+import { colors, fonts, radius, skillColors, space, TOUCH } from '@/lib/theme';
+
+const LINE = skillColors.EO;
 
 export default function SpeakingHome() {
   const { state, dispatch } = useStore();
@@ -53,7 +56,7 @@ export default function SpeakingHome() {
   const timing = speakingTiming(task);
   return (
     <Screen>
-      <Title>Speaking (Expression orale)</Title>
+      <SkillTitle skill="EO">Speaking (Expression orale)</SkillTitle>
       <Card>
         <H2>AI examiner</H2>
         <Body muted>Practise real conversations. The examiner follows up, interrupts long memorised answers and adds surprises, like a real exam.</Body>
@@ -64,6 +67,7 @@ export default function SpeakingHome() {
             { value: 3, label: 'Task 3' },
           ]}
           value={task}
+          skill="EO"
           onChange={(v) => {
             setTask(v as ExamTask);
             setPromptId(SPEAKING_PROMPTS.find((p) => p.task === v)!.id);
@@ -89,7 +93,7 @@ export default function SpeakingHome() {
               >
                 <View style={[styles.radio, checked && styles.radioOn]}>{checked ? <View style={styles.radioDot} /> : null}</View>
                 <View style={{ flex: 1, gap: space.xxs }}>
-                  <Body style={{ fontWeight: '600' }}>{p.name}</Body>
+                  <Body style={{ fontFamily: fonts.semibold }}>{p.name}</Body>
                   <Small>{p.description}</Small>
                 </View>
               </Pressable>
@@ -100,11 +104,17 @@ export default function SpeakingHome() {
         <Divider />
         <Row style={{ justifyContent: 'space-between' }}>
           <Label>Topic</Label>
-          <Button label="Surprise me" icon={Dices} variant="ghost" onPress={surprise} />
+          <Button label="Surprise me" icon={DiceFive} variant="ghost" skill="EO" onPress={surprise} />
         </Row>
         <Row>
           {prompts.map((p) => (
-            <Chip key={p.id} label={p.prompt_en.split(/[.:?]/)[0]!.slice(0, 48)} selected={p.id === selectedPrompt.id} onPress={() => setPromptId(p.id)} />
+            <Chip
+              key={p.id}
+              label={p.prompt_en.split(/[.:?]/)[0]!.slice(0, 48)}
+              selected={p.id === selectedPrompt.id}
+              skill="EO"
+              onPress={() => setPromptId(p.id)}
+            />
           ))}
         </Row>
         <View style={styles.promptBox}>
@@ -114,7 +124,7 @@ export default function SpeakingHome() {
           <Small>Task 2 role-plays need the AI server, which is not set up in this build. Try task 1 or 3 (offline examiner).</Small>
         ) : null}
         {!backendConfigured && !offlineBlocked ? <Badge label="Offline examiner: fixed questions, no AI" tone="warning" /> : null}
-        <Button label="Start the conversation" icon={MessagesSquare} onPress={start} disabled={offlineBlocked} />
+        <Button label="Start the conversation" icon={ChatsCircle} skill="EO" onPress={start} disabled={offlineBlocked} />
       </Card>
 
       <Card>
@@ -158,7 +168,7 @@ export default function SpeakingHome() {
                     Task {s.task} · {p?.prompt_en.slice(0, 40) ?? s.promptId} · {new Date(s.startedAt).toLocaleDateString()}
                   </Small>
                   <Badge label={s.feedback ? 'Feedback' : s.endedAt ? 'Ended' : 'In progress'} tone={s.feedback ? 'success' : 'muted'} />
-                  <ChevronRight size={18} color={colors.subtle} />
+                  <CaretRight size={18} color={colors.subtle} />
                 </Row>
               </Pressable>
             );
@@ -181,7 +191,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  optionOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  optionOn: { borderColor: LINE.text, backgroundColor: LINE.soft },
   optionPressed: { backgroundColor: colors.surfaceAlt },
   radio: {
     width: 20,
@@ -192,8 +202,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioOn: { borderColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  promptBox: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md },
+  radioOn: { borderColor: LINE.text },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: LINE.fill },
+  promptBox: { backgroundColor: LINE.soft, borderRadius: radius.md, padding: space.md },
   sessionRow: { flexWrap: 'nowrap', minHeight: TOUCH, paddingVertical: space.xs },
 });

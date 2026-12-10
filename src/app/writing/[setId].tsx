@@ -1,17 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Eraser, Languages, Library, Pause, Play, Sparkles, Timer } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { countWords, formatSeconds, TASK_SPECS, writingSet, type Feedback, type Phrase } from '@core/index';
 
+import { Books, Eraser, Pause, Play, Sparkle, Timer, Translate } from '@/components/icons';
 import { AccentBar, PhraseList, PhraseSheet, WordCounter } from '@/components/writing';
 import { Body, Button, Card, CheckItem, Chip, ErrorText, H2, Label, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { callFunction, syncInsert } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import { draftKey, type WritingSubmission } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, lineHeight, radius, space, weight, WIDE_BREAKPOINT } from '@/lib/theme';
+import { colors, font, fonts, lineHeight, radius, skillColors, space, weight, WIDE_BREAKPOINT } from '@/lib/theme';
 import { useCountdown } from '@/lib/useTimer';
 
 const CHECKS = [
@@ -112,7 +112,7 @@ export default function WritingEditor() {
 
   const editor = (
     <View style={{ gap: space.md, flex: 1 }}>
-      <Segmented
+      <Segmented skill="EE"
         options={set.tasks.map((x) => ({
           value: x.task,
           label: `Task ${x.task} · ${countWords(state.drafts[draftKey(set.id, x.task)]?.text ?? '')}w`,
@@ -126,9 +126,9 @@ export default function WritingEditor() {
           <Label>
             {spec.label} · suggested {spec.suggestedMinutes[0]}–{spec.suggestedMinutes[1]} min
           </Label>
-          <Chip
+          <Chip skill="EE"
             label={showEnglish ? 'Hide English' : 'Show English'}
-            icon={Languages}
+            icon={Translate}
             selected={showEnglish}
             onPress={() => setShowEnglish((v) => !v)}
           />
@@ -138,19 +138,19 @@ export default function WritingEditor() {
             <H2>{t.title_fr}</H2>
             <View style={styles.doc}>
               <Body>
-                <Body style={{ fontWeight: '700' }}>Document 1 · </Body>
+                <Body style={{ fontFamily: fonts.semibold }}>Document 1 · </Body>
                 {t.doc1_fr}
               </Body>
             </View>
             <View style={styles.doc}>
               <Body>
-                <Body style={{ fontWeight: '700' }}>Document 2 · </Body>
+                <Body style={{ fontFamily: fonts.semibold }}>Document 2 · </Body>
                 {t.doc2_fr}
               </Body>
             </View>
           </View>
         ) : null}
-        <Body style={{ fontWeight: '600' }}>{t.prompt_fr}</Body>
+        <Body style={{ fontFamily: fonts.semibold }}>{t.prompt_fr}</Body>
         {showEnglish ? <Small>{t.prompt_en}</Small> : null}
       </Card>
 
@@ -179,8 +179,8 @@ export default function WritingEditor() {
               {savedAt ? `Saved on this device · ${new Date(savedAt).toLocaleTimeString()}` : 'Autosaves as you type'}
             </Small>
             <Row>
-              {!wide ? <Button label="Phrases" icon={Library} variant="secondary" onPress={() => setPhrasesOpen(true)} /> : null}
-              <Button label="Clear" icon={Eraser} variant="ghost" onPress={() => setText('')} disabled={!text} />
+              {!wide ? <Button skill="EE" label="Phrases" icon={Books} variant="secondary" onPress={() => setPhrasesOpen(true)} /> : null}
+              <Button skill="EE" label="Clear" icon={Eraser} variant="ghost" onPress={() => setText('')} disabled={!text} />
             </Row>
           </Row>
         </View>
@@ -199,7 +199,7 @@ export default function WritingEditor() {
           ))}
         </View>
         {error ? <ErrorText>{error}</ErrorText> : null}
-        <Button label="Get AI feedback" icon={Sparkles} onPress={getFeedback} loading={busy} disabled={words < 5} />
+        <Button skill="EE" label="Get AI feedback" icon={Sparkle} onPress={getFeedback} loading={busy} disabled={words < 5} />
         {words < 5 ? <Small>Write a few sentences first.</Small> : null}
         <Notice>{UNREVIEWED_NOTE}</Notice>
       </Card>
@@ -214,10 +214,10 @@ export default function WritingEditor() {
           headerRight: () => (
             <Row style={{ paddingRight: space.sm, flexWrap: 'nowrap' }}>
               <View style={styles.timer} accessibilityLabel={`Time left ${formatSeconds(timer.remaining)}`}>
-                <Timer size={16} color={timer.remaining < 300 ? colors.danger : colors.muted} strokeWidth={2.25} />
+                <Timer size={16} color={timer.remaining < 300 ? colors.danger : colors.muted} />
                 <Text style={[styles.timerText, timer.remaining < 300 && { color: colors.danger }]}>{formatSeconds(timer.remaining)}</Text>
               </View>
-              <Button
+              <Button skill="EE"
                 label={timer.running ? 'Pause' : 'Start'}
                 icon={timer.running ? Pause : Play}
                 variant="ghost"
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingTop: space.lg,
     paddingBottom: space.md,
-    outlineColor: colors.primary,
+    outlineColor: skillColors.EE.text,
     outlineOffset: -2,
   },
   toolbar: { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg, paddingHorizontal: space.sm },
@@ -288,5 +288,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.xs + 2,
   },
-  timerText: { fontSize: font.body, fontWeight: weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
+  timerText: { fontSize: font.body, ...weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
 });

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { ArrowRight } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { checkPrograms } from '@core/index';
 
+import { ArrowRight } from '@/components/icons';
+import { CocoSays } from '@/components/coco';
 import { Body, Button, Card, Chip, H2, Notice, Row, Screen, Small, Title } from '@/components/ui';
 import { useStore } from '@/lib/store';
 
@@ -16,6 +17,7 @@ export default function Onboarding() {
 
   return (
     <Screen>
+      <CocoSays mood="celebrating" fr="Bienvenue sur Parléo !" en="Parle avec confiance. Speak with confidence." size={104} />
       <Title>Prepare for TCF Canada</Title>
       <Body muted>
         This app trains your French speaking and writing first, with an AI examiner and AI feedback, plus reading and

@@ -1,19 +1,22 @@
 import { router } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { countWords, TASK_SPECS, WRITING_SETS } from '@core/index';
 
-import { Badge, Body, Card, H2, Notice, Row, Screen, Small, Title, UNREVIEWED_NOTE } from '@/components/ui';
+import { CaretRight } from '@/components/icons';
+import { SkillTitle } from '@/components/skill';
+import { Badge, Body, Card, H2, Notice, Row, Screen, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { draftKey } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, radius, space } from '@/lib/theme';
+import { colors, radius, shadow, skillColors, space } from '@/lib/theme';
+
+const LINE = skillColors.EE;
 
 export default function WritingHome() {
   const { state } = useStore();
   return (
     <Screen>
-      <Title>Writing (Expression écrite)</Title>
+      <SkillTitle skill="EE">Writing (Expression écrite)</SkillTitle>
       <Body muted>
         Three tasks, 60 minutes. Each set has a short message, an article or letter, and an opinion text with two documents.
       </Body>
@@ -45,14 +48,14 @@ export default function WritingHome() {
                 {set.tasks.map((t, i) => (
                   <Row key={t.task} style={{ flexWrap: 'nowrap' }}>
                     <View style={[styles.dot, words[i] ? styles.dotOn : null]} />
-                    <Small style={words[i] ? { color: colors.primary } : undefined}>
+                    <Small style={words[i] ? { color: LINE.text } : undefined}>
                       Task {t.task}: {words[i] ? `${words[i]} words drafted` : 'not started'}
                     </Small>
                   </Row>
                 ))}
               </View>
             </View>
-            <ChevronRight size={20} color={colors.subtle} />
+            <CaretRight size={20} color={LINE.text} />
           </Pressable>
         );
       })}
@@ -70,10 +73,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    boxShadow: shadow.card,
     padding: space.lg,
   },
   setPressed: { backgroundColor: colors.surfaceAlt },
   tasks: { gap: space.xs },
-  dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.5, borderColor: colors.borderStrong },
-  dotOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: colors.borderStrong },
+  dotOn: { backgroundColor: LINE.line, borderColor: LINE.line },
 });

@@ -1,45 +1,111 @@
 import { Easing, Platform } from 'react-native';
 
+import type { Skill } from '@core/index';
+
 /**
- * Design tokens. Every text/background pair used in the UI meets WCAG AA (4.5:1 for text,
- * 3:1 for borders of inputs). Checked with the WCAG relative-luminance formula, 2026-12-10.
+ * Design tokens, Parléo brand (owner's brand brief, 2026-12-10): crème grounds, midnight navy
+ * structure, French blue for actions, Cocorico red (Coco's comb) as a sparing accent, gold and mint for
+ * rewards. Every text/background pair used in the UI meets WCAG AA (4.5:1 for text, 3:1 for input
+ * borders and meaningful graphics). Checked with the WCAG relative-luminance formula, 2026-12-10.
  */
+export const brand = {
+  navy: '#172D4C',
+  blue: '#315CBA',
+  red: '#E94B4B',
+  cream: '#FFF8EF',
+  gold: '#F4C95D',
+  mint: '#B9DCCB',
+} as const;
+
 export const colors = {
-  bg: '#F4F6F9',
+  bg: brand.cream,
   card: '#FFFFFF',
   /** Quiet surface: segmented track, examiner bubble, accent keys. */
-  surfaceAlt: '#EDF0F4',
-  text: '#121826',
-  muted: '#525D6E',
-  /** Placeholders and tertiary text (4.7:1 on white). */
-  subtle: '#6A7485',
-  border: '#E1E5EB',
-  /** Input outlines and focus-adjacent borders (3:1 on white). */
-  borderStrong: '#848E9F',
-  primary: '#2350B5',
-  primaryPressed: '#1B3F92',
+  surfaceAlt: '#F6EEDD',
+  text: '#1F2A44',
+  /** Headings and structure. */
+  heading: brand.navy,
+  muted: '#4B5563',
+  /** Placeholders and tertiary text (4.8:1 on white, 5.1:1 on crème). */
+  subtle: '#626A78',
+  border: '#EFE5D3',
+  /** Input outlines and focus-adjacent borders (3.4:1 on white). */
+  borderStrong: '#8E8A80',
+  primary: brand.blue,
+  primaryPressed: '#284C9C',
   primaryText: '#FFFFFF',
-  primarySoft: '#E8EEFB',
-  success: '#126B42',
-  successSoft: '#E2F3E9',
-  warning: '#8A4F00',
-  warningSoft: '#FCEFD8',
-  danger: '#B3261E',
-  dangerSoft: '#FCE9E7',
+  primarySoft: '#EEF2FB',
+  accent: brand.red,
+  success: '#047857',
+  successSoft: '#E3F4EC',
+  warning: '#9A5B00',
+  warningSoft: '#FFF1D6',
+  danger: '#C42531',
+  dangerSoft: '#FDE8E9',
   examiner: '#FFFFFF',
-  learner: '#2350B5',
+  learner: '#284C9C',
   learnerText: '#FFFFFF',
-  learnerMuted: '#D6E0F7',
-  backdrop: 'rgba(18, 24, 38, 0.4)',
+  learnerMuted: '#E0E9FF',
+  backdrop: 'rgba(23, 45, 76, 0.45)',
+} as const;
+
+/**
+ * One colour per skill, from the brand boards' feature tiles.
+ * line: graphics on the navy route card (3:1+). text: AA text on white, crème and soft.
+ * soft: tinted tile. fill / onFill: AA button pair.
+ */
+export const skillColors: Record<Skill, { line: string; text: string; soft: string; fill: string; onFill: string }> = {
+  EO: { line: '#E94B4B', text: '#C42531', soft: '#FDE8E9', fill: '#D62839', onFill: '#FFFFFF' },
+  EE: { line: '#9B87FF', text: '#5B3FD9', soft: '#EFEBFF', fill: '#6A4AE8', onFill: '#FFFFFF' },
+  CE: { line: '#F4C95D', text: '#8A5A00', soft: '#FFF4D6', fill: '#F4C95D', onFill: brand.navy },
+  CO: { line: '#38BDF8', text: '#0369A1', soft: '#E3F4FF', fill: '#0369A1', onFill: '#FFFFFF' },
+};
+
+/** The navy route card on Home. */
+export const ink = {
+  bg: brand.navy,
+  text: '#FFFFFF',
+  /** 7.9:1 on ink.bg. */
+  muted: '#B8C4DE',
+  /** Stretch of a line not yet travelled. */
+  track: 'rgba(255, 255, 255, 0.18)',
 } as const;
 
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
+/** Brand: rounded cards (20) and buttons (12). */
+export const radius = { sm: 8, md: 12, lg: 20, xl: 24, pill: 999 } as const;
+
+/** Soft, warm, offset shadows for raised surfaces. */
+export const shadow = {
+  card: '0 1px 2px rgba(23, 45, 76, 0.05), 0 6px 18px rgba(23, 45, 76, 0.07)',
+  raised: '0 2px 4px rgba(23, 45, 76, 0.08), 0 14px 30px rgba(23, 45, 76, 0.16)',
+} as const;
 
 /** Type scale (sp). Body is 16 for long French reading; labels 14; captions 12. */
-export const font = { caption: 12, small: 14, body: 16, large: 18, title: 24, hero: 30 } as const;
-export const lineHeight = { caption: 16, small: 20, body: 24, large: 27, title: 30, hero: 36 } as const;
-export const weight = { regular: '400', medium: '500', semibold: '600', bold: '700' } as const;
+export const font = { caption: 12, small: 14, body: 16, large: 19, title: 28, hero: 34 } as const;
+export const lineHeight = { caption: 16, small: 20, body: 24, large: 25, title: 34, hero: 40 } as const;
+
+/**
+ * Brand type: Nunito (rounded, friendly) for headings and buttons, Inter for reading text.
+ * Both SIL OFL 1.1, loaded in the root layout. Android ignores fontWeight for custom fonts, so
+ * each weight is its own family: spread `...weight.semibold` into a style instead of fontWeight.
+ */
+export const fonts = {
+  regular: 'Inter_400Regular',
+  medium: 'Inter_500Medium',
+  semibold: 'Inter_600SemiBold',
+  heading: 'Nunito_700Bold',
+  bold: 'Nunito_800ExtraBold',
+} as const;
+export const weight = {
+  regular: { fontFamily: fonts.regular },
+  medium: { fontFamily: fonts.medium },
+  semibold: { fontFamily: fonts.semibold },
+  /** Nunito Bold: card titles, buttons, tab labels. */
+  heading: { fontFamily: fonts.heading },
+  /** Nunito ExtraBold: screen titles and big numbers. */
+  bold: { fontFamily: fonts.bold },
+} as const;
 
 /** Minimum touch target (Material 48 dp; WCAG 2.5.8 asks 24, we keep 44+). */
 export const TOUCH = 44;

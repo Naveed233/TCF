@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
-import { ChevronRight, ExternalLink, RotateCcw } from 'lucide-react-native';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { checkPrograms, SKILL_INFO, speakingPrompt, writingSet } from '@core/index';
 
-import { Badge, Body, Button, Card, H2, Notice, Row, Screen, Small, Title } from '@/components/ui';
+import { ArrowCounterClockwise, ArrowSquareOut, CaretRight } from '@/components/icons';
+import { SkillBadge } from '@/components/skill';
+import { Badge, Body, Button, Card, H2, Notice, ProgressBar, Row, Screen, Small, Title } from '@/components/ui';
 import { estimates } from '@/lib/estimates';
 import { useStore } from '@/lib/store';
+import { skillColors, space } from '@/lib/theme';
 
 export default function Progress() {
   const { state } = useStore();
@@ -21,12 +23,18 @@ export default function Progress() {
       <Card>
         <H2>Estimated level by skill</H2>
         {(['EO', 'EE', 'CE', 'CO'] as const).map((s) => (
-          <Row key={s} style={{ justifyContent: 'space-between' }}>
-            <Body>{SKILL_INFO[s].en}</Body>
-            <Badge
-              label={est[s].nclc === null ? 'No estimate' : `≈ NCLC ${est[s].nclc}`}
-              tone={est[s].nclc === null ? 'muted' : est[s].nclc! >= state.targetNclc ? 'success' : 'warning'}
-            />
+          <Row key={s} style={{ flexWrap: 'nowrap', gap: space.md }}>
+            <SkillBadge skill={s} size={36} />
+            <View style={{ flex: 1, gap: space.xs }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Body>{SKILL_INFO[s].en}</Body>
+                <Badge
+                  label={est[s].nclc === null ? 'No estimate' : `≈ NCLC ${est[s].nclc}`}
+                  tone={est[s].nclc === null ? 'muted' : est[s].nclc! >= state.targetNclc ? 'success' : 'warning'}
+                />
+              </Row>
+              <ProgressBar value={(est[s].nclc ?? 0) / state.targetNclc} color={skillColors[s].line} />
+            </View>
           </Row>
         ))}
         <Small>Target: NCLC {state.targetNclc}. Estimates come from your practice and AI feedback, not official results.</Small>
@@ -41,7 +49,7 @@ export default function Progress() {
               label={p.met ? 'On track' : `Need: ${p.gaps.map((g) => `${g.skill} ${g.need}`).join(', ')}`}
               tone={p.met ? 'success' : 'muted'}
             />
-            <Button label="Rules" icon={ExternalLink} variant="ghost" onPress={() => Linking.openURL(p.url)} />
+            <Button label="Rules" icon={ArrowSquareOut} variant="ghost" onPress={() => Linking.openURL(p.url)} />
           </Row>
         ))}
         <Small>Program rules change. The official IRCC pages are the only reference.</Small>
@@ -52,7 +60,7 @@ export default function Progress() {
         <Body>
           {state.reviewCards.length} cards · {due} due now
         </Body>
-        <Button label="Review now" icon={RotateCcw} variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
+        <Button label="Review now" icon={ArrowCounterClockwise} variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
       </Card>
 
       <Card>
@@ -63,7 +71,7 @@ export default function Progress() {
             <Small style={{ flex: 1 }}>
               {writingSet(w.setId)?.theme ?? w.setId} · Task {w.task} · {new Date(w.createdAt).toLocaleDateString()}
             </Small>
-            <Button label="Open" icon={ChevronRight} variant="ghost" onPress={() => router.push({ pathname: '/writing/feedback/[id]', params: { id: w.id } })} />
+            <Button label="Open" icon={CaretRight} variant="ghost" onPress={() => router.push({ pathname: '/writing/feedback/[id]', params: { id: w.id } })} />
           </Row>
         ))}
       </Card>
@@ -76,7 +84,7 @@ export default function Progress() {
             <Small style={{ flex: 1 }}>
               Task {s.task} · {speakingPrompt(s.promptId)?.prompt_en.slice(0, 36) ?? s.promptId} · {new Date(s.startedAt).toLocaleDateString()}
             </Small>
-            <Button label="Open" icon={ChevronRight} variant="ghost" onPress={() => router.push({ pathname: '/speaking/review/[id]', params: { id: s.id } })} />
+            <Button label="Open" icon={CaretRight} variant="ghost" onPress={() => router.push({ pathname: '/speaking/review/[id]', params: { id: s.id } })} />
           </Row>
         ))}
       </Card>

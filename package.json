@@ -18,19 +18,22 @@
     "test:functions": "npx --yes deno@2.9.6 test --allow-env --allow-read --config supabase/functions/grade-writing/deno.json supabase/functions/tests/",
     "check:functions": "for f in grade-writing grade-speaking examiner-turn delete-account; do npx --yes deno@2.9.6 check --config supabase/functions/$f/deno.json supabase/functions/$f/index.ts || exit 1; done",
     "e2e": "npm run export:web && playwright test --trace off",
-    "e2e:live": "E2E_BASE_URL=https://nclc-prep-black.vercel.app playwright test --trace off"
+    "e2e:live": "E2E_BASE_URL=https://nclc-prep-black.vercel.app playwright test --trace off",
+    "gen:icons": "tsx scripts/gen-icons.ts"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/nunito": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.2",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.35",
     "expo-speech": "~58.0.4",
     "expo-status-bar": "~58.0.6",
-    "lucide-react-native": "1.89.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -44,6 +47,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@iconify-json/ph": "^1.2.2",
     "@playwright/test": "^1.63.0",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",

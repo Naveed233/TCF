@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { ArrowRight, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 
 import { CE_ITEMS, CO_ITEMS, itemsFor, PRACTICE_LEVELS } from '@core/index';
 
-import { Badge, Body, Button, Card, H2, Notice, Row, Screen, Segmented, Small, Title, UNREVIEWED_NOTE } from '@/components/ui';
+import { ArrowCounterClockwise, ArrowRight } from '@/components/icons';
+import { SkillTitle } from '@/components/skill';
+import { Badge, Body, Button, Card, H2, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { useStore } from '@/lib/store';
 
 export default function PracticeHome() {
@@ -15,13 +16,14 @@ export default function PracticeHome() {
 
   return (
     <Screen>
-      <Title>Reading & Listening</Title>
+      <SkillTitle skill={section}>Reading & Listening</SkillTitle>
       <Segmented
         options={[
           { value: 'CE', label: 'Reading (CE)' },
           { value: 'CO', label: 'Listening (CO)' },
         ]}
         value={section}
+        skill={section}
         onChange={(v) => setSection(v as 'CE' | 'CO')}
       />
       <Body muted>
@@ -49,6 +51,7 @@ export default function PracticeHome() {
               label="Practise"
               icon={ArrowRight}
               variant="secondary"
+              skill={section}
               onPress={() => router.push({ pathname: '/practice/[section]', params: { section, level: level.id } })}
             />
           </Card>
@@ -57,7 +60,7 @@ export default function PracticeHome() {
       <Card>
         <H2>Mistakes to review</H2>
         <Body>{due ? `${due} cards are due today.` : 'Nothing due right now.'}</Body>
-        <Button label="Open review" icon={RotateCcw} variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
+        <Button label="Open review" icon={ArrowCounterClockwise} variant="secondary" onPress={() => router.push('/review')} disabled={!due} />
       </Card>
       <Notice>
         {total} questions in this early version. Full 39-question mock tests come later. {UNREVIEWED_NOTE}

@@ -1,10 +1,16 @@
 # Third-party notices
 
-## lucide-react-native 1.89.0 (ISC)
-Icons by Lucide Contributors. https://lucide.dev — ISC License.
-Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
-Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE.
+## Phosphor Icons 2.1.1 via @iconify-json/ph (MIT)
+Icon paths copied into src/components/icon-data.ts by scripts/gen-icons.ts. https://phosphoricons.com
+Copyright (c) 2023 Phosphor Icons. MIT License: permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files, to deal in the Software without restriction, subject to including the
+copyright notice and this permission notice in all copies. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+## Nunito (SIL Open Font License 1.1)
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). Bundled via @expo-google-fonts/nunito.
+
+## Inter (SIL Open Font License 1.1)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter). Bundled via @expo-google-fonts/inter.
 
 ## react-native-svg 15.16.0 (MIT)
 Copyright (c) 2015-2016 Horcrux. MIT License.

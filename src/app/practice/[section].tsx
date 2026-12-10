@@ -1,21 +1,24 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Languages, Play, Turtle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { itemsFor, newReviewCard, PRACTICE_LEVELS } from '@core/index';
 
+import { Coco } from '@/components/coco';
+import { PersonSimpleWalk, Play, Translate } from '@/components/icons';
 import { Badge, Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { syncInsert } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import { speakFrench, stopSpeaking } from '@/lib/speech';
 import { useStore } from '@/lib/store';
-import { colors, font, lineHeight, radius, space, TOUCH, weight } from '@/lib/theme';
+import { colors, font, fonts, lineHeight, radius, skillColors, space, TOUCH, weight } from '@/lib/theme';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 export default function PracticeSet() {
   const { section, level } = useLocalSearchParams<{ section: 'CE' | 'CO'; level: string }>();
+  const skill = section === 'CO' ? 'CO' : 'CE';
+  const line = skillColors[skill];
   const items = itemsFor(section, level);
   const levelLabel = PRACTICE_LEVELS.find((l) => l.id === level)?.label ?? level;
   const { dispatch } = useStore();
@@ -99,7 +102,7 @@ export default function PracticeSet() {
                 styles.cell,
                 state === 'right' && { backgroundColor: colors.successSoft, borderColor: colors.success },
                 state === 'wrong' && { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
-                i === index && { borderWidth: 2, borderColor: colors.primary },
+                i === index && { borderWidth: 2, borderColor: line.text },
               ]}
             >
               <Text style={styles.cellText}>{i + 1}</Text>
@@ -120,7 +123,7 @@ export default function PracticeSet() {
         ) : (
           <View style={{ gap: space.sm }}>
             <Row>
-              <Button
+              <Button skill={skill}
                 label={plays === 0 ? 'Listen' : 'Listen again'}
                 icon={Play}
                 onPress={() => {
@@ -128,9 +131,9 @@ export default function PracticeSet() {
                   speakFrench(item.script ?? '');
                 }}
               />
-              <Button
+              <Button skill={skill}
                 label="Slower"
-                icon={Turtle}
+                icon={PersonSimpleWalk}
                 variant="ghost"
                 onPress={() => {
                   setPlays((p) => p + 1);
@@ -140,19 +143,19 @@ export default function PracticeSet() {
             </Row>
             <Small>In the real test you hear each recording once. Try to answer after one listen.</Small>
             {answered ? (
-              <Chip label={showTranscript ? 'Hide transcript' : 'Show transcript'} selected={showTranscript} onPress={() => setShowTranscript((v) => !v)} />
+              <Chip skill={skill} label={showTranscript ? 'Hide transcript' : 'Show transcript'} selected={showTranscript} onPress={() => setShowTranscript((v) => !v)} />
             ) : null}
             {showTranscript ? <Text style={styles.passage}>{item.script}</Text> : null}
           </View>
         )}
         {item.glossary.length ? (
-          <Chip label={showGloss ? 'Hide words to know' : 'Words to know'} icon={Languages} selected={showGloss} onPress={() => setShowGloss((v) => !v)} />
+          <Chip skill={skill} label={showGloss ? 'Hide words to know' : 'Words to know'} icon={Translate} selected={showGloss} onPress={() => setShowGloss((v) => !v)} />
         ) : null}
         {showGloss ? (
           <View style={styles.gloss}>
             {item.glossary.map((g) => (
               <Small key={g.term}>
-                <Small style={{ color: colors.text, fontWeight: '600' }}>{g.term}</Small>: {g.meaning}
+                <Small style={{ color: colors.text, fontFamily: fonts.semibold }}>{g.term}</Small>: {g.meaning}
               </Small>
             ))}
           </View>
@@ -181,30 +184,34 @@ export default function PracticeSet() {
               <View
                 style={[
                   styles.letterBox,
+                  { backgroundColor: line.soft },
                   answered && isRight && { backgroundColor: colors.success, borderColor: colors.success },
                   answered && isChosen && !isRight && { backgroundColor: colors.danger, borderColor: colors.danger },
                 ]}
               >
-                <Text style={[styles.letter, answered && (isRight || isChosen) && { color: colors.primaryText }]}>{LETTERS[i]}</Text>
+                <Text style={[styles.letter, { color: line.text }, answered && (isRight || isChosen) && { color: colors.primaryText }]}>{LETTERS[i]}</Text>
               </View>
               <Text style={styles.optionText}>{opt}</Text>
             </Pressable>
           );
         })}
         {answered ? (
-          <View style={{ gap: space.xs }}>
-            <Body style={{ fontWeight: '700', color: chosen === item.answerIndex ? colors.success : colors.danger }}>
-              {chosen === item.answerIndex ? 'Correct!' : `Not quite. The answer is ${LETTERS[item.answerIndex]}.`}
-            </Body>
-            <Body>{item.explanation}</Body>
-            {chosen !== item.answerIndex ? <Small>Added to your review deck.</Small> : null}
+          <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
+            <Coco mood={chosen === item.answerIndex ? 'happy' : 'thinking'} size={60} />
+            <View style={{ flex: 1, gap: space.xs }}>
+              <Body style={{ fontFamily: fonts.semibold, color: chosen === item.answerIndex ? colors.success : colors.danger }}>
+                {chosen === item.answerIndex ? 'Correct!' : `Not quite. The answer is ${LETTERS[item.answerIndex]}.`}
+              </Body>
+              <Body>{item.explanation}</Body>
+              {chosen !== item.answerIndex ? <Small>Added to your review deck.</Small> : null}
+            </View>
           </View>
         ) : null}
       </Card>
 
       <Row>
-        <Button label="Previous" variant="secondary" onPress={() => goTo(Math.max(0, index - 1))} disabled={index === 0} />
-        <Button label="Next" onPress={() => goTo(Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1} />
+        <Button skill={skill} label="Previous" variant="secondary" onPress={() => goTo(Math.max(0, index - 1))} disabled={index === 0} />
+        <Button skill={skill} label="Next" onPress={() => goTo(Math.min(items.length - 1, index + 1))} disabled={index === items.length - 1} />
       </Row>
 
       {done ? (
@@ -218,8 +225,8 @@ export default function PracticeSet() {
               : 'Review your mistakes, then try this level again.'}
           </Body>
           <Row>
-            <Button label="Back to levels" variant="secondary" onPress={() => router.back()} />
-            <Button label="Review mistakes" onPress={() => router.push('/review')} />
+            <Button skill={skill} label="Back to levels" variant="secondary" onPress={() => router.back()} />
+            <Button skill={skill} label="Review mistakes" onPress={() => router.push('/review')} />
           </Row>
         </Card>
       ) : null}
@@ -240,7 +247,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellText: { color: colors.text, fontWeight: '600' },
+  cellText: { color: colors.text, fontFamily: fonts.semibold },
   passage: { fontSize: font.large, lineHeight: lineHeight.large + 1, color: colors.text },
   gloss: { gap: space.xs, backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md },
   option: {
@@ -264,6 +271,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  letter: { fontWeight: weight.bold, color: colors.primary, fontSize: font.small },
+  letter: { ...weight.bold, color: colors.primary, fontSize: font.small },
   optionText: { flex: 1, fontSize: font.body, lineHeight: lineHeight.body, color: colors.text },
 });

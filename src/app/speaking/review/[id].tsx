@@ -1,16 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { RotateCcw, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { conversationMetrics, newReviewCard, speakingPrompt, type SpeakingFeedback } from '@core/index';
 
+import { ArrowCounterClockwise, Sparkle } from '@/components/icons';
 import { FeedbackView } from '@/components/feedback';
 import { Badge, Body, Button, Card, ErrorText, H2, Row, Screen, Small } from '@/components/ui';
 import { callFunction, syncInsert } from '@/lib/backend';
 import { uuid } from '@/lib/ids';
 import { useStore } from '@/lib/store';
-import { space } from '@/lib/theme';
+import { space, fonts } from '@/lib/theme';
 
 export default function SpeakingReview() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -126,7 +126,7 @@ export default function SpeakingReview() {
           <H2>AI feedback</H2>
           <Body>Get rubric scores, corrections, a conversation review and an improved version one level up.</Body>
           {error ? <ErrorText>{error}</ErrorText> : null}
-          <Button label="Get AI feedback" icon={Sparkles} onPress={getFeedback} loading={busy} disabled={m.totalLearnerWords < 10} />
+          <Button skill="EO" label="Get AI feedback" icon={Sparkle} onPress={getFeedback} loading={busy} disabled={m.totalLearnerWords < 10} />
           {m.totalLearnerWords < 10 ? <Small>Say a bit more first (at least 10 words).</Small> : null}
         </Card>
       )}
@@ -136,13 +136,13 @@ export default function SpeakingReview() {
         <View style={{ gap: space.xs }}>
           {session.turns.map((t, i) => (
             <Body key={i}>
-              <Body style={{ fontWeight: '700' }}>{t.speaker === 'examiner' ? 'Examinateur : ' : 'Vous : '}</Body>
+              <Body style={{ fontFamily: fonts.semibold }}>{t.speaker === 'examiner' ? 'Examinateur : ' : 'Vous : '}</Body>
               {t.text}
             </Body>
           ))}
         </View>
       </Card>
-      <Button label={session.mode === 'solo' ? 'Practise again' : 'Redo with the same examiner'} icon={RotateCcw} onPress={redo} />
+      <Button skill="EO" label={session.mode === 'solo' ? 'Practise again' : 'Redo with the same examiner'} icon={ArrowCounterClockwise} onPress={redo} />
     </Screen>
   );
 }

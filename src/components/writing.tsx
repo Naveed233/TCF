@@ -1,11 +1,11 @@
-import { Plus, Search, Star, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ACCENT_KEYS, PHRASE_CATEGORIES, PHRASES, wordRangeStatus, type Phrase } from '@core/index';
 
+import { MagnifyingGlass, Plus, Star, StarFill, X } from '@/components/icons';
 import { Body, Button, Chip, H2, IconButton, ProgressBar, Row, Small } from '@/components/ui';
-import { colors, font, radius, space, TOUCH, weight } from '@/lib/theme';
+import { colors, font, radius, space, TOUCH, weight, fonts } from '@/lib/theme';
 
 export function AccentBar({ onKey }: { onKey: (char: string) => void }) {
   return (
@@ -35,7 +35,7 @@ export function WordCounter({ count, range }: { count: number; range: readonly [
         <Small style={{ fontVariant: ['tabular-nums'] }}>
           {count} words · target {range[0]}–{range[1]}
         </Small>
-        <Small style={{ color: tone === 'success' ? colors.success : tone === 'danger' ? colors.danger : colors.warning, fontWeight: '600' }}>
+        <Small style={{ color: tone === 'success' ? colors.success : tone === 'danger' ? colors.danger : colors.warning, fontFamily: fonts.semibold }}>
           {label}
         </Small>
       </Row>
@@ -82,7 +82,7 @@ export function PhraseList({
   return (
     <View style={{ flex: 1, gap: space.sm }}>
       <View style={styles.searchBox}>
-        <Search size={18} color={colors.subtle} />
+        <MagnifyingGlass size={18} color={colors.subtle} />
         <TextInput
           placeholder="Search phrases (FR or EN)"
           placeholderTextColor={colors.subtle}
@@ -114,6 +114,8 @@ export function PhraseList({
             </View>
             <IconButton
               icon={Star}
+              activeIcon={StarFill}
+              activeColor={colors.warning}
               active={favourites.includes(item.id)}
               label={favourites.includes(item.id) ? 'Remove from favourites' : 'Add to favourites'}
               onPress={() => onToggleFavourite(item.id)}
@@ -162,7 +164,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   accentKeyPressed: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  accentText: { fontSize: font.large, color: colors.text, fontWeight: weight.medium },
+  accentText: { fontSize: font.large, color: colors.text, ...weight.medium },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',

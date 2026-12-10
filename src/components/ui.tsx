@@ -1,5 +1,3 @@
-import type { LucideIcon } from 'lucide-react-native';
-import { Check, CircleAlert } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
@@ -16,7 +14,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, CONTENT_MAX, font, lineHeight, motion, radius, space, TOUCH, weight } from '@/lib/theme';
+import type { Skill } from '@core/index';
+
+import { Check, type IconComponent, WarningCircle } from '@/components/icons';
+import { colors, CONTENT_MAX, font, lineHeight, motion, radius, shadow, skillColors, space, TOUCH, weight } from '@/lib/theme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -126,15 +127,19 @@ const TONE_BG: Record<Tone, string> = {
   danger: colors.dangerSoft,
 };
 
-export function Card({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: Tone }) {
-  return <View style={[styles.card, tone && { backgroundColor: TONE_BG[tone], borderColor: TONE_BG[tone] }, style]}>{children}</View>;
+/** A raised white card. `tone` tints it for status; `skill` tints it with that skill's line colour. */
+export function Card({ children, style, tone, skill }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: Tone; skill?: Skill }) {
+  const tint = skill ? skillColors[skill].soft : tone ? TONE_BG[tone] : null;
+  return <View style={[styles.card, tint !== null && { backgroundColor: tint, borderColor: tint, boxShadow: 'none' }, style]}>{children}</View>;
 }
 
 type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  icon?: LucideIcon;
+  icon?: IconComponent;
+  /** Tints secondary and ghost buttons with this skill's colour (primary stays brand blue). */
+  skill?: Skill;
   disabled?: boolean;
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -148,10 +153,19 @@ const BUTTON_FG = {
   ghost: colors.primary,
 } as const;
 
-export function Button({ label, onPress, variant = 'primary', icon: Icon, disabled, loading, style, accessibilityHint }: ButtonProps) {
+function skillButton(skill: Skill, variant: NonNullable<ButtonProps['variant']>): { bg?: string; fg?: string } {
+  const c = skillColors[skill];
+  // Brand rule: primary actions are always French blue; skills tint secondary and ghost buttons.
+  if (variant === 'secondary') return { bg: c.soft, fg: c.text };
+  if (variant === 'ghost') return { fg: c.text };
+  return {};
+}
+
+export function Button({ label, onPress, variant = 'primary', icon: Icon, skill, disabled, loading, style, accessibilityHint }: ButtonProps) {
   const isDisabled = disabled || loading;
   const press = usePressScale(isDisabled);
-  const fg = BUTTON_FG[variant];
+  const custom = skill ? skillButton(skill, variant) : {};
+  const fg = custom.fg ?? BUTTON_FG[variant];
   return (
     <AnimatedPressable
       onPress={onPress}
@@ -162,13 +176,13 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      style={[styles.button, styles[`button_${variant}`], isDisabled && styles.buttonDisabled, press.transform, style]}
+      style={[styles.button, styles[`button_${variant}`], custom.bg ? { backgroundColor: custom.bg } : null, isDisabled && styles.buttonDisabled, press.transform, style]}
     >
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
         <>
-          {Icon ? <Icon size={18} color={fg} strokeWidth={2.25} /> : null}
+          {Icon ? <Icon size={20} color={fg} /> : null}
           <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
         </>
       )}
@@ -179,19 +193,25 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
 /** Icon-only control with a 44 px target. The label is required: it is the accessible name. */
 export function IconButton({
   icon: Icon,
+  activeIcon,
   label,
   onPress,
   color = colors.muted,
+  activeColor = colors.primary,
   active,
   size = 20,
 }: {
-  icon: LucideIcon;
+  icon: IconComponent;
+  /** Shown instead of `icon` while active (e.g. a filled star). */
+  activeIcon?: IconComponent;
   label: string;
   onPress: () => void;
   color?: string;
+  activeColor?: string;
   active?: boolean;
   size?: number;
 }) {
+  const Shown = active && activeIcon ? activeIcon : Icon;
   const press = usePressScale();
   return (
     <AnimatedPressable
@@ -200,24 +220,38 @@ export function IconButton({
       onPressOut={press.onPressOut}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[styles.iconButton, active && { backgroundColor: colors.primarySoft }, press.transform]}
+      style={[styles.iconButton, press.transform]}
     >
-      <Icon size={size} color={active ? colors.primary : color} strokeWidth={2} fill={active ? colors.primary : 'transparent'} />
+      <Shown size={size} color={active ? activeColor : color} />
     </AnimatedPressable>
   );
 }
 
-export function Chip({ label, selected, onPress, icon: Icon }: { label: string; selected?: boolean; onPress?: () => void; icon?: LucideIcon }) {
-  const fg = selected ? colors.primaryText : colors.text;
+export function Chip({
+  label,
+  selected,
+  onPress,
+  icon: Icon,
+  skill,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+  icon?: IconComponent;
+  /** Selected chips take this skill's line colour. */
+  skill?: Skill;
+}) {
+  const on = skill ? { bg: skillColors[skill].fill, fg: skillColors[skill].onFill } : { bg: colors.primary, fg: colors.primaryText };
+  const fg = selected ? on.fg : colors.text;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       hitSlop={4}
-      style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && !selected && styles.chipPressed]}
+      style={({ pressed }) => [styles.chip, selected && { backgroundColor: on.bg, borderColor: on.bg }, pressed && !selected && styles.chipPressed]}
     >
-      {Icon ? <Icon size={16} color={selected ? colors.primaryText : colors.muted} strokeWidth={2.25} /> : null}
+      {Icon ? <Icon size={16} color={selected ? on.fg : colors.muted} /> : null}
       <Text style={[styles.chipText, { color: fg }]}>{label}</Text>
     </Pressable>
   );
@@ -234,7 +268,7 @@ export function CheckItem({ label, checked, onToggle }: { label: string; checked
       style={({ pressed }) => [styles.check, pressed && { backgroundColor: colors.surfaceAlt }]}
     >
       <View style={[styles.checkBox, checked && styles.checkBoxOn]}>
-        {checked ? <Check size={16} color={colors.primaryText} strokeWidth={3} /> : null}
+        {checked ? <Check size={16} color={colors.primaryText} /> : null}
       </View>
       <Text style={[styles.body, { flex: 1 }]}>{label}</Text>
     </Pressable>
@@ -245,10 +279,13 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  skill,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
+  /** The selected segment's label takes this skill's line colour. */
+  skill?: Skill;
 }) {
   return (
     <View style={styles.segmented} accessibilityRole="tablist">
@@ -262,7 +299,7 @@ export function Segmented<T extends string | number>({
             accessibilityState={{ selected }}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <Text numberOfLines={1} style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+            <Text numberOfLines={1} style={[styles.segmentText, selected && styles.segmentTextSelected, selected && skill ? { color: skillColors[skill].text } : null]}>
               {o.label}
             </Text>
           </Pressable>
@@ -280,16 +317,17 @@ const BADGE: Record<'muted' | Tone, { bg: string; fg: string }> = {
   danger: { bg: colors.dangerSoft, fg: colors.danger },
 };
 
-export function Badge({ label, tone = 'muted' }: { label: string; tone?: 'muted' | Tone }) {
+export function Badge({ label, tone = 'muted', skill }: { label: string; tone?: 'muted' | Tone; skill?: Skill }) {
+  const c = skill ? { bg: skillColors[skill].soft, fg: skillColors[skill].text } : BADGE[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: BADGE[tone].bg }]}>
-      <Text style={[styles.badgeText, { color: BADGE[tone].fg }]}>{label}</Text>
+    <View style={[styles.badge, { backgroundColor: c.bg }]}>
+      <Text style={[styles.badgeText, { color: c.fg }]}>{label}</Text>
     </View>
   );
 }
 
-export function ProgressBar({ value, tone = 'primary' }: { value: number; tone?: 'primary' | 'success' | 'warning' | 'danger' }) {
-  const color = tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'danger' ? colors.danger : colors.primary;
+export function ProgressBar({ value, tone = 'primary', color: override }: { value: number; tone?: 'primary' | 'success' | 'warning' | 'danger'; color?: string }) {
+  const color = override ?? (tone === 'success' ? colors.success : tone === 'warning' ? colors.warning : tone === 'danger' ? colors.danger : colors.primary);
   const pct = Math.max(0, Math.min(1, value));
   return (
     <View style={styles.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
@@ -313,7 +351,7 @@ export function Notice({ children }: { children: ReactNode }) {
 export function ErrorText({ children }: { children: ReactNode }) {
   return (
     <View style={styles.errorBox}>
-      <CircleAlert size={18} color={colors.danger} strokeWidth={2.25} />
+      <WarningCircle size={18} color={colors.danger} />
       <Text style={styles.error} accessibilityRole="alert">
         {children}
       </Text>
@@ -329,17 +367,18 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   inner: { flex: 1, width: '100%', alignSelf: 'center', gap: space.lg },
   padded: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.xxl },
-  title: { fontSize: font.title, lineHeight: lineHeight.title, fontWeight: weight.bold, color: colors.text, letterSpacing: -0.4 },
-  h2: { fontSize: font.large, lineHeight: lineHeight.large - 3, fontWeight: weight.semibold, color: colors.text, letterSpacing: -0.2 },
-  body: { fontSize: font.body, lineHeight: lineHeight.body, color: colors.text },
+  title: { fontSize: font.title, lineHeight: lineHeight.title, ...weight.bold, color: colors.heading, letterSpacing: -0.3 },
+  h2: { fontSize: font.large, lineHeight: lineHeight.large, ...weight.heading, color: colors.heading },
+  body: { fontSize: font.body, lineHeight: lineHeight.body, ...weight.regular, color: colors.text },
   muted: { color: colors.muted },
-  small: { fontSize: font.small, lineHeight: lineHeight.small, color: colors.muted },
-  label: { fontSize: font.small, lineHeight: lineHeight.small, color: colors.muted, fontWeight: weight.semibold },
+  small: { fontSize: font.small, lineHeight: lineHeight.small, ...weight.regular, color: colors.muted },
+  label: { fontSize: font.small, lineHeight: lineHeight.small, color: colors.muted, ...weight.semibold },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    boxShadow: shadow.card,
     padding: space.lg,
     gap: space.md,
   },
@@ -357,7 +396,7 @@ const styles = StyleSheet.create({
   button_ghost: { backgroundColor: 'transparent', paddingHorizontal: space.md },
   button_danger: { backgroundColor: colors.danger },
   buttonDisabled: { opacity: 0.45 },
-  buttonText: { fontSize: font.body, lineHeight: lineHeight.small, fontWeight: weight.semibold },
+  buttonText: { fontSize: font.body + 1, lineHeight: lineHeight.body, ...weight.heading },
   iconButton: { width: TOUCH, height: TOUCH, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   chip: {
     alignSelf: 'flex-start',
@@ -371,9 +410,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipPressed: { backgroundColor: colors.surfaceAlt },
-  chipText: { fontSize: font.small, lineHeight: lineHeight.small, fontWeight: weight.medium },
+  chipText: { fontSize: font.small, lineHeight: lineHeight.small, ...weight.medium },
   check: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: TOUCH, borderRadius: radius.sm, paddingHorizontal: space.xs },
   checkBox: {
     width: 22,
@@ -388,16 +426,16 @@ const styles = StyleSheet.create({
   checkBoxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   segmented: { flexDirection: 'row', backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: 4, gap: 4 },
   segment: { flex: 1, minHeight: 38, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
-  segmentSelected: { backgroundColor: colors.card, boxShadow: '0 1px 3px rgba(18, 24, 38, 0.12)' },
-  segmentText: { color: colors.muted, fontWeight: weight.semibold, fontSize: font.small },
+  segmentSelected: { backgroundColor: colors.card, boxShadow: shadow.card },
+  segmentText: { color: colors.muted, ...weight.semibold, fontSize: font.small },
   segmentTextSelected: { color: colors.text },
   badge: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 3 },
-  badgeText: { fontSize: font.caption, lineHeight: lineHeight.caption, fontWeight: weight.semibold },
-  progressTrack: { height: 6, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, overflow: 'hidden' },
-  progressFill: { height: 6, borderRadius: radius.pill },
+  badgeText: { fontSize: font.caption, lineHeight: lineHeight.caption, ...weight.semibold },
+  progressTrack: { height: 8, backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, overflow: 'hidden' },
+  progressFill: { height: 8, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-  notice: { fontSize: font.caption, lineHeight: lineHeight.caption + 2, color: colors.muted },
+  notice: { fontSize: font.caption, lineHeight: lineHeight.caption + 2, ...weight.regular, color: colors.muted },
   errorBox: {
     flexDirection: 'row',
     gap: space.sm,
@@ -406,5 +444,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: space.md,
   },
-  error: { flex: 1, color: colors.danger, fontSize: font.small, lineHeight: lineHeight.small, fontWeight: weight.medium },
+  error: { flex: 1, color: colors.danger, fontSize: font.small, lineHeight: lineHeight.small, ...weight.medium },
 });

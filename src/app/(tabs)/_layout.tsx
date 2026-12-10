@@ -1,15 +1,27 @@
 import { Link, Tabs } from 'expo-router';
-import { BookOpen, ChartLine, House, MessagesSquare, PenLine, Settings, type LucideIcon } from 'lucide-react-native';
 import { Pressable, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, font, lineHeight, TOUCH, weight, WIDE_BREAKPOINT } from '@/lib/theme';
+import { BookOpen, ChartLineUp, ChatsCircle, GearSix, House, type IconComponent, PenNib } from '@/components/icons';
+import { Logo } from '@/components/logo';
+import { colors, font, lineHeight, skillColors, TOUCH, weight, WIDE_BREAKPOINT } from '@/lib/theme';
 
-function tabIcon(Icon: LucideIcon) {
+function tabIcon(Icon: IconComponent) {
   function TabIcon({ color, focused }: { color: ColorValue; focused: boolean }) {
-    return <Icon size={22} color={typeof color === 'string' ? color : colors.muted} strokeWidth={focused ? 2.25 : 1.75} />;
+    return <Icon size={24} color={typeof color === 'string' ? color : colors.muted} duotone={focused} />;
   }
   return TabIcon;
+}
+
+/** Each tab wears its skill's line colour when active (Home and Progress stay navy). */
+function tab(title: string, Icon: IconComponent, tint: string, soft: string, wide: boolean, label?: string) {
+  return {
+    title,
+    tabBarLabel: label ?? title,
+    tabBarIcon: tabIcon(Icon),
+    tabBarActiveTintColor: tint,
+    tabBarActiveBackgroundColor: wide ? soft : undefined,
+  };
 }
 
 function SettingsButton() {
@@ -20,7 +32,7 @@ function SettingsButton() {
         accessibilityLabel="Settings"
         style={{ width: TOUCH, height: TOUCH, marginRight: 8, alignItems: 'center', justifyContent: 'center' }}
       >
-        <Settings size={22} color={colors.muted} strokeWidth={1.75} />
+        <GearSix size={22} color={colors.muted} />
       </Pressable>
     </Link>
   );
@@ -35,26 +47,27 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarPosition: wide ? 'left' : 'bottom',
         tabBarVariant: wide ? 'material' : 'uikit',
         tabBarLabelPosition: wide ? 'below-icon' : undefined,
         tabBarStyle: { backgroundColor: colors.card, borderColor: colors.border, ...(wide ? null : bottomBar) },
-        tabBarLabelStyle: { fontSize: font.caption, lineHeight: lineHeight.caption, fontWeight: weight.semibold },
-        tabBarActiveBackgroundColor: wide ? colors.primarySoft : undefined,
+            tabBarLabelStyle: { fontSize: font.caption, lineHeight: lineHeight.caption, ...weight.heading },
         headerStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
         headerTintColor: colors.text,
-        headerTitleStyle: { fontSize: font.body, fontWeight: weight.semibold },
+        headerTitleStyle: { fontSize: font.large, ...weight.heading, color: colors.heading },
         headerRight: () => <SettingsButton />,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon(House) }} />
-      <Tabs.Screen name="speaking" options={{ title: 'Speaking', tabBarIcon: tabIcon(MessagesSquare) }} />
-      <Tabs.Screen name="writing" options={{ title: 'Writing', tabBarIcon: tabIcon(PenLine) }} />
-      <Tabs.Screen name="practice" options={{ title: 'Reading & Listening', tabBarLabel: 'Read/Listen', tabBarIcon: tabIcon(BookOpen) }} />
-      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: tabIcon(ChartLine) }} />
+      <Tabs.Screen name="index" options={{ ...tab('Home', House, colors.primary, colors.primarySoft, wide), headerTitle: () => <Logo /> }} />
+      <Tabs.Screen name="speaking" options={tab('Speaking', ChatsCircle, skillColors.EO.text, skillColors.EO.soft, wide)} />
+      <Tabs.Screen name="writing" options={tab('Writing', PenNib, skillColors.EE.text, skillColors.EE.soft, wide)} />
+      <Tabs.Screen
+        name="practice"
+        options={tab('Reading & Listening', BookOpen, skillColors.CE.text, skillColors.CE.soft, wide, 'Read/Listen')}
+      />
+      <Tabs.Screen name="progress" options={tab('Progress', ChartLineUp, colors.primary, colors.primarySoft, wide)} />
     </Tabs>
   );
 }

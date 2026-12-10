@@ -1,11 +1,12 @@
-import { Eye, EyeOff, ListPlus, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { bandInfo, RUBRIC, summarizeFeedback, type Feedback, type SpeakingFeedback } from '@core/index';
 
+import { Coco, type CocoMood } from '@/components/coco';
+import { ArrowCounterClockwise, Eye, EyeSlash, ListPlus } from '@/components/icons';
 import { Badge, Body, Button, Card, ESTIMATE_NOTE, H2, Notice, Row, Small } from '@/components/ui';
-import { colors, font, lineHeight, space } from '@/lib/theme';
+import { colors, font, lineHeight, space, fonts } from '@/lib/theme';
 
 const MOMENT_LABEL: Record<SpeakingFeedback['moments'][number]['kind'], string> = {
   froze: 'Froze',
@@ -15,6 +16,15 @@ const MOMENT_LABEL: Record<SpeakingFeedback['moments'][number]['kind'], string> 
   misunderstood: 'Misunderstood',
   filler: 'Filler words',
   'good-recovery': 'Good recovery',
+};
+
+/** Coco's reaction per rubric band (1–5). */
+const CHEER: Record<number, [CocoMood, string]> = {
+  1: ['encouraging', 'Tu peux le faire !'],
+  2: ['encouraging', 'Tu peux le faire !'],
+  3: ['determined', 'On continue !'],
+  4: ['happy', 'Bien joué !'],
+  5: ['celebrating', 'Génial !'],
 };
 
 /**
@@ -42,11 +52,17 @@ export function FeedbackView({
 
   return (
     <View style={{ gap: space.md }}>
-      <Card tone="primary">
-        <Small>Estimated level</Small>
-        <H2>
-          {summary.label} · band {summary.band}/5
-        </H2>
+      <Card skill={skill}>
+        <Row style={{ flexWrap: 'nowrap', gap: space.md }}>
+          <Coco mood={CHEER[Math.min(5, Math.max(1, summary.band))]![0]} size={72} />
+          <View style={{ flex: 1, gap: space.xxs }}>
+            <Text style={styles.cheer}>{CHEER[Math.min(5, Math.max(1, summary.band))]![1]}</Text>
+            <Small>Estimated level</Small>
+            <H2>
+              {summary.label} · band {summary.band}/5
+            </H2>
+          </View>
+        </Row>
         <Body>{feedback.summary}</Body>
         <Notice>{ESTIMATE_NOTE} Rubric adapted from Objectif NCLC (READ FRANCE SAS), CC BY 4.0, modified.</Notice>
       </Card>
@@ -55,7 +71,7 @@ export function FeedbackView({
         <H2>Try to fix it yourself first</H2>
         <Body>{feedback.selfCorrectHint}</Body>
         <Row>
-          {onTryAgain ? <Button label="Try again" icon={RotateCcw} onPress={onTryAgain} /> : null}
+          {onTryAgain ? <Button label="Try again" icon={ArrowCounterClockwise} onPress={onTryAgain} /> : null}
           {!revealed ? <Button label="Show corrections" icon={Eye} variant="secondary" onPress={() => setRevealed(true)} /> : null}
         </Row>
       </Card>
@@ -96,7 +112,7 @@ export function FeedbackView({
           return (
             <View key={c.id} style={styles.criterion}>
               <Row style={{ justifyContent: 'space-between' }}>
-                <Body style={{ fontWeight: '600' }}>{name}</Body>
+                <Body style={{ fontFamily: fonts.semibold }}>{name}</Body>
                 <Badge label={bandInfo(c.band).label} tone={c.id === summary.priority ? 'warning' : 'primary'} />
               </Row>
               <Small>{c.comment}</Small>
@@ -130,7 +146,7 @@ export function FeedbackView({
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <H2>Improved version (one level up)</H2>
-          <Button label={showModel ? 'Hide' : 'Show'} icon={showModel ? EyeOff : Eye} variant="ghost" onPress={() => setShowModel((v) => !v)} />
+          <Button label={showModel ? 'Hide' : 'Show'} icon={showModel ? EyeSlash : Eye} variant="ghost" onPress={() => setShowModel((v) => !v)} />
         </Row>
         {showModel ? <Body>{feedback.improvedAnswer}</Body> : <Small>Try your own redo before reading it.</Small>}
       </Card>
@@ -139,8 +155,9 @@ export function FeedbackView({
 }
 
 const styles = StyleSheet.create({
+  cheer: { color: colors.heading, fontSize: font.large, lineHeight: lineHeight.large, fontFamily: fonts.bold },
   error: { gap: 2, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   wrong: { color: colors.danger, textDecorationLine: 'line-through', fontSize: font.body, lineHeight: lineHeight.body },
-  right: { color: colors.success, fontSize: font.body, lineHeight: lineHeight.body, fontWeight: '600' },
+  right: { color: colors.success, fontSize: font.body, lineHeight: lineHeight.body, fontFamily: fonts.semibold },
   criterion: { gap: 4, paddingVertical: space.xs },
 });

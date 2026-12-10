@@ -7,12 +7,12 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
-import { Circle, Pause, Play, Square } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
 import { formatSeconds } from '@core/index';
 
+import { Pause, Play, Record, Stop } from '@/components/icons';
 import { Button, ErrorText, Row, Small } from '@/components/ui';
 import { space } from '@/lib/theme';
 
@@ -49,9 +49,9 @@ export function Recorder({ onRecorded }: { onRecorded: (uri: string) => void }) 
     <View style={{ gap: space.sm }}>
       <Row>
         {recState.isRecording ? (
-          <Button label={`Stop (${formatSeconds(seconds)})`} icon={Square} variant="danger" onPress={stop} />
+          <Button label={`Stop (${formatSeconds(seconds)})`} icon={Stop} variant="danger" onPress={stop} />
         ) : (
-          <Button label="Record" icon={Circle} onPress={start} />
+          <Button label="Record" icon={Record} onPress={start} />
         )}
       </Row>
       {error ? <ErrorText>{error}</ErrorText> : null}

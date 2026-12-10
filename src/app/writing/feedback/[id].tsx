@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, RotateCcw } from 'lucide-react-native';
 
 import { newReviewCard, writingSet } from '@core/index';
 
+import { ArrowCounterClockwise, ArrowRight } from '@/components/icons';
 import { FeedbackView } from '@/components/feedback';
 import { Body, Button, Card, ErrorText, H2, Row, Screen, Small } from '@/components/ui';
 import { useStore } from '@/lib/store';
@@ -48,8 +48,8 @@ export default function WritingFeedback() {
         <Body>{submission.text}</Body>
       </Card>
       <Row>
-        <Button label="Redo this task" icon={RotateCcw} onPress={() => openEditor(submission.task)} />
-        {submission.task < 3 ? <Button label="Next task" icon={ArrowRight} variant="secondary" onPress={() => openEditor(submission.task + 1)} /> : null}
+        <Button skill="EE" label="Redo this task" icon={ArrowCounterClockwise} onPress={() => openEditor(submission.task)} />
+        {submission.task < 3 ? <Button skill="EE" label="Next task" icon={ArrowRight} variant="secondary" onPress={() => openEditor(submission.task + 1)} /> : null}
       </Row>
     </Screen>
   );

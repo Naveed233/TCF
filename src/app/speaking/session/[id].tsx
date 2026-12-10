@@ -1,5 +1,4 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Eye, EyeOff, Mic, Pause, Play, SendHorizontal, Square, Timer, Volume2, VolumeX } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 
@@ -16,12 +15,13 @@ import {
   type SpeakingPrompt,
 } from '@core/index';
 
+import { Eye, EyeSlash, Microphone, PaperPlaneRight, Pause, Play, SpeakerHigh, SpeakerSlash, Stop, Timer } from '@/components/icons';
 import { Badge, Body, Button, Card, Chip, ErrorText, FadeIn, H2, IconButton, Row, Screen, Small } from '@/components/ui';
 import { callFunction } from '@/lib/backend';
 import { speakFrench, startWebRecognition, stopSpeaking, webRecognitionAvailable } from '@/lib/speech';
 import type { SpeakingSession } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, lineHeight, radius, space, weight } from '@/lib/theme';
+import { colors, font, lineHeight, radius, skillColors, space, weight } from '@/lib/theme';
 import { useCountdown, useElapsed } from '@/lib/useTimer';
 
 function toRequest(d: Directive, prompt: SpeakingPrompt) {
@@ -244,12 +244,12 @@ export default function ExaminerSession() {
         <Row>
           {hasPrep ? (
             prep.running ? (
-              <Button label="Pause" icon={Pause} variant="secondary" onPress={prep.pause} />
+              <Button skill="EO" label="Pause" icon={Pause} variant="secondary" onPress={prep.pause} />
             ) : (
-              <Button label="Start preparation timer" icon={Timer} variant="secondary" onPress={prep.start} />
+              <Button skill="EO" label="Start preparation timer" icon={Timer} variant="secondary" onPress={prep.start} />
             )
           ) : null}
-          <Button label={hasPrep ? "I'm ready, start talking" : 'Start the conversation'} icon={Play} onPress={startTalk} loading={busy} />
+          <Button skill="EO" label={hasPrep ? "I'm ready, start talking" : 'Start the conversation'} icon={Play} onPress={startTalk} loading={busy} />
         </Row>
         {error ? <ErrorText>{error}</ErrorText> : null}
       </Screen>
@@ -263,22 +263,22 @@ export default function ExaminerSession() {
           title: `Task ${session.task} · ${profile.name}`,
           headerRight: () => (
             <View style={[styles.timer, remaining < 30 && { backgroundColor: colors.dangerSoft }]} accessibilityLabel={`Time left ${formatSeconds(remaining)}`}>
-              <Timer size={16} color={remaining < 30 ? colors.danger : colors.muted} strokeWidth={2.25} />
+              <Timer size={16} color={remaining < 30 ? colors.danger : colors.muted} />
               <Text style={[styles.timerText, remaining < 30 && { color: colors.danger }]}>{formatSeconds(remaining)}</Text>
             </View>
           ),
         }}
       />
       <Row>
-        <Chip
+        <Chip skill="EO"
           label={showText ? 'Hide examiner text' : 'Show examiner text'}
-          icon={showText ? EyeOff : Eye}
+          icon={showText ? EyeSlash : Eye}
           selected={!showText}
           onPress={() => setShowText((v) => !v)}
         />
-        <Chip
+        <Chip skill="EO"
           label={state.voiceOn ? 'Voice on' : 'Voice off'}
-          icon={state.voiceOn ? Volume2 : VolumeX}
+          icon={state.voiceOn ? SpeakerHigh : SpeakerSlash}
           selected={state.voiceOn}
           onPress={() => dispatch({ type: 'setVoice', on: !state.voiceOn })}
         />
@@ -287,7 +287,7 @@ export default function ExaminerSession() {
       {notice ? <Small>{notice}</Small> : null}
       {session.task === 2 ? (
         <Row>
-          <Chip label={showHelp ? 'Hide help' : 'Show help'} onPress={() => setShowHelp((v) => !v)} />
+          <Chip skill="EO" label={showHelp ? 'Hide help' : 'Show help'} onPress={() => setShowHelp((v) => !v)} />
         </Row>
       ) : null}
       {session.task === 2 && showHelp ? <Small>{prompt.prompt_fr}</Small> : null}
@@ -299,7 +299,7 @@ export default function ExaminerSession() {
               <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                 <Text style={styles.who}>Examinateur</Text>
                 <View style={{ margin: -space.sm }}>
-                  <IconButton icon={Volume2} label="Play this line" size={18} onPress={() => speakFrench(t.text)} />
+                  <IconButton icon={SpeakerHigh} label="Play this line" size={18} onPress={() => speakFrench(t.text)} />
                 </View>
               </Row>
               <Text style={styles.bubbleText}>{!showText ? '• • •' : t.text}</Text>
@@ -323,7 +323,7 @@ export default function ExaminerSession() {
       {ended ? (
         <Card tone="success">
           <H2>Conversation finished</H2>
-          <Button label="See your review" onPress={endNow} />
+          <Button skill="EO" label="See your review" onPress={endNow} />
         </Card>
       ) : (
         <View style={styles.composer}>
@@ -344,11 +344,11 @@ export default function ExaminerSession() {
           </Small>
           <Row>
             {webRecognitionAvailable() ? (
-              <Button label={listening ? 'Stop' : 'Speak'} icon={listening ? Square : Mic} variant={listening ? 'danger' : 'secondary'} onPress={toggleMic} />
+              <Button skill="EO" label={listening ? 'Stop' : 'Speak'} icon={listening ? Stop : Microphone} variant={listening ? 'danger' : 'secondary'} onPress={toggleMic} />
             ) : null}
-            <Button label="Send" icon={SendHorizontal} onPress={send} disabled={!input.trim() || busy} loading={busy} />
+            <Button skill="EO" label="Send" icon={PaperPlaneRight} onPress={send} disabled={!input.trim() || busy} loading={busy} />
             <View style={{ flex: 1 }} />
-            <Button label="End now" variant="ghost" onPress={endNow} />
+            <Button skill="EO" label="End now" variant="ghost" onPress={endNow} />
           </Row>
         </View>
       )}
@@ -366,10 +366,10 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   learner: { backgroundColor: colors.learner, borderTopRightRadius: radius.sm, alignSelf: 'flex-end' },
-  who: { fontSize: font.caption, lineHeight: lineHeight.caption, fontWeight: weight.semibold, color: colors.muted },
+  who: { fontSize: font.caption, lineHeight: lineHeight.caption, ...weight.semibold, color: colors.muted },
   bubbleText: { fontSize: font.large, color: colors.text, lineHeight: lineHeight.large },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
-  bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 9 },
+  bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: skillColors.EO.line, marginTop: 9 },
   composer: {
     gap: space.sm,
     backgroundColor: colors.card,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     fontSize: font.large,
     lineHeight: lineHeight.large - 3,
     color: colors.text,
-    outlineColor: colors.primary,
+    outlineColor: skillColors.EO.text,
   },
   timer: {
     flexDirection: 'row',
@@ -400,5 +400,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.xs + 2,
   },
-  timerText: { fontSize: font.body, fontWeight: weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
+  timerText: { fontSize: font.body, ...weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
 });

@@ -1,17 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, Languages, Library, Pause, Play, RotateCcw, Sparkles, Timer } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { countWords, formatSeconds, speakingPrompt, speakingTiming } from '@core/index';
 
+import { ArrowCounterClockwise, ArrowRight, Books, Pause, Play, Sparkle, Timer, Translate } from '@/components/icons';
 import { Recorder, RecordingPlayer } from '@/components/recorder';
 import { PhraseSheet } from '@/components/writing';
 import { Body, Button, Card, Chip, ErrorText, H2, Notice, Row, Screen, Segmented, Small, UNREVIEWED_NOTE } from '@/components/ui';
 import { uuid } from '@/lib/ids';
 import type { SpeakingSession } from '@/lib/state';
 import { useStore } from '@/lib/store';
-import { colors, font, lineHeight, radius, space, weight } from '@/lib/theme';
+import { colors, font, fonts, lineHeight, radius, skillColors, space, weight } from '@/lib/theme';
 import { useCountdown } from '@/lib/useTimer';
 
 type Step = 'prepare' | 'read' | 'memory' | 'feedback';
@@ -82,7 +82,7 @@ export default function SoloPractice() {
   return (
     <Screen>
       <Stack.Screen options={{ title: `Task ${prompt.task} · practice` }} />
-      <Segmented
+      <Segmented skill="EO"
         options={[
           { value: 'prepare', label: '1 Prepare' },
           { value: 'read', label: '2 Read aloud' },
@@ -98,9 +98,9 @@ export default function SoloPractice() {
           <Small>
             {timing.prepSeconds ? `${timing.prepSeconds / 60} min prep + ` : ''}about {formatSeconds(timing.talkSeconds)} talking
           </Small>
-          <Chip label={showEnglish ? 'Hide English' : 'Show English'} icon={Languages} selected={showEnglish} onPress={() => setShowEnglish((v) => !v)} />
+          <Chip skill="EO" label={showEnglish ? 'Hide English' : 'Show English'} icon={Translate} selected={showEnglish} onPress={() => setShowEnglish((v) => !v)} />
         </Row>
-        <Body style={{ fontWeight: '600' }}>{prompt.prompt_fr}</Body>
+        <Body style={{ fontFamily: fonts.semibold }}>{prompt.prompt_fr}</Body>
         {showEnglish ? <Small>{prompt.prompt_en}</Small> : null}
       </Card>
 
@@ -120,8 +120,8 @@ export default function SoloPractice() {
           />
           <Small>{countWords(script)} words</Small>
           <Row>
-            <Button label="Phrases" icon={Library} variant="secondary" onPress={() => setPhrasesOpen(true)} />
-            {help.length ? <Button label={showIdeas ? 'Hide ideas' : 'Show ideas'} variant="ghost" onPress={() => setShowIdeas((v) => !v)} /> : null}
+            <Button skill="EO" label="Phrases" icon={Books} variant="secondary" onPress={() => setPhrasesOpen(true)} />
+            {help.length ? <Button skill="EO" label={showIdeas ? 'Hide ideas' : 'Show ideas'} variant="ghost" onPress={() => setShowIdeas((v) => !v)} /> : null}
           </Row>
           {showIdeas ? (
             <View style={styles.ideas}>
@@ -130,7 +130,7 @@ export default function SoloPractice() {
               ))}
             </View>
           ) : null}
-          <Button label="Next: read it aloud" icon={ArrowRight} onPress={() => setStep('read')} disabled={countWords(script) < 5} />
+          <Button skill="EO" label="Next: read it aloud" icon={ArrowRight} onPress={() => setStep('read')} disabled={countWords(script) < 5} />
         </Card>
       ) : null}
 
@@ -142,16 +142,16 @@ export default function SoloPractice() {
           </View>
           <Row>
             <View style={styles.timer}>
-              <Timer size={16} color={colors.muted} strokeWidth={2.25} />
+              <Timer size={16} color={colors.muted} />
               <Text style={styles.timerText}>{formatSeconds(timer.remaining)}</Text>
             </View>
-            <Button
+            <Button skill="EO"
               label={timer.running ? 'Pause' : 'Start timer'}
               icon={timer.running ? Pause : Play}
               variant="ghost"
               onPress={timer.running ? timer.pause : timer.start}
             />
-            <Button label="Reset" icon={RotateCcw} variant="ghost" onPress={() => timer.reset()} />
+            <Button skill="EO" label="Reset" icon={ArrowCounterClockwise} variant="ghost" onPress={() => timer.reset()} />
           </Row>
           <Recorder onRecorded={addRecording} />
           {recordings
@@ -159,7 +159,7 @@ export default function SoloPractice() {
             .map((r, i) => (
               <RecordingPlayer key={r.uri} uri={r.uri} label={`Recording ${i + 1}`} />
             ))}
-          <Button label={step === 'read' ? 'Next: from memory' : 'Next: feedback'} icon={ArrowRight} onPress={() => setStep(step === 'read' ? 'memory' : 'feedback')} />
+          <Button skill="EO" label={step === 'read' ? 'Next: from memory' : 'Next: feedback'} icon={ArrowRight} onPress={() => setStep(step === 'read' ? 'memory' : 'feedback')} />
         </Card>
       ) : null}
 
@@ -180,7 +180,7 @@ export default function SoloPractice() {
             textAlignVertical="top"
             accessibilityLabel="What you said"
           />
-          <Button label="Continue to AI feedback" icon={Sparkles} onPress={toReview} disabled={countWords(said ?? script) < 10} />
+          <Button skill="EO" label="Continue to AI feedback" icon={Sparkle} onPress={toReview} disabled={countWords(said ?? script) < 10} />
         </Card>
       ) : null}
 
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     fontSize: font.large,
     lineHeight: lineHeight.large - 1,
     color: colors.text,
-    outlineColor: colors.primary,
+    outlineColor: skillColors.EO.text,
   },
   ideas: { gap: space.xs, backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.md },
   scriptBox: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: space.lg },
@@ -222,5 +222,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.xs + 2,
   },
-  timerText: { fontSize: font.body, fontWeight: weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
+  timerText: { fontSize: font.body, ...weight.semibold, color: colors.text, fontVariant: ['tabular-nums'] },
 });

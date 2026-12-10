@@ -1,8 +1,8 @@
-import { Eye } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 
 import { dueCards, reviewCard, type GradeName } from '@core/index';
 
+import { Eye } from '@/components/icons';
 import { Body, Button, Card, H2, Row, Screen, Small } from '@/components/ui';
 import { useStore } from '@/lib/store';
 

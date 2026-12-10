@@ -1,9 +1,9 @@
-# NCLC Prep (working name)
+# Parléo
 
 TCF Canada practice app for Android and web. Focus: **speaking and writing**, with an AI examiner and AI feedback.
 Also small reading and listening practice.
 
-Live demo (offline build, AI not connected yet): https://nclc-prep-black.vercel.app Unofficial: not affiliated with France Éducation international or IRCC.
+Live demo: https://nclc-prep-black.vercel.app Unofficial: not affiliated with France Éducation international or IRCC.
 
 ## Run it
 ```bash
